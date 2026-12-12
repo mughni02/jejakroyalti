@@ -1,0 +1,11 @@
+{
+  "name": "jejakroyalti",
+  "private": true,
+  "description": "Perintah singkat untuk menjalankan JejakRoyalti (tidak perlu npm install di folder ini)",
+  "scripts": {
+    "dev": "node jalankan.mjs",
+    "demo": "docker compose up -d --build && echo JejakRoyalti berjalan di http://localhost:8080",
+    "berhenti": "docker compose stop",
+    "tes": "node jalankan.mjs tes"
+  }
+}

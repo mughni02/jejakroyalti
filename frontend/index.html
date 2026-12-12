@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>JejakRoyalti</title>
+    <script>
+      // Pasang tema sebelum halaman digambar supaya tidak berkedip terang (logika lengkap di src/lib/tema.js)
+      try {
+        const p = localStorage.getItem('jejakroyalti:tema')
+        const gelap = p === 'gelap' || ((!p || p === 'sistem') && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = gelap ? 'dark' : 'light'
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

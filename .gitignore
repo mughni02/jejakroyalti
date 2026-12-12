@@ -1,0 +1,18 @@
+# rahasia & lingkungan lokal
+.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# cache respons API MusicBrainz (bisa dibuat ulang dengan scripts/fetch_musicbrainz.py)
+data/raw/
+
+# log aplikasi (termasuk catatan biaya LLM) dan hasil mentah evaluasi
+backend/logs/
+eval/hasil/*.jsonl
+
+# frontend
+node_modules/
+dist/

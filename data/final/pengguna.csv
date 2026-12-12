@@ -1,0 +1,41 @@
+pengguna_id,nama,jenis,kecamatan,kota,kapasitas,satuan_kapasitas,sumber
+PG-001,Kopi Serai Payung Sekaki,kafe,Payung Sekaki,Pekanbaru,59,kursi,sintetis
+PG-002,Kafe Embun Kulim,kafe,Kulim,Pekanbaru,73,kursi,sintetis
+PG-003,Kafe Teduh Marpoyan Damai,kafe,Marpoyan Damai,Pekanbaru,80,kursi,sintetis
+PG-004,Kafe Jendela Kota Payung Sekaki,kafe,Payung Sekaki,Pekanbaru,73,kursi,sintetis
+PG-005,Kopi Kampus Tuah Madani,kafe,Tuah Madani,Pekanbaru,55,kursi,sintetis
+PG-006,Kafe Pelita Payung Sekaki,kafe,Payung Sekaki,Pekanbaru,52,kursi,sintetis
+PG-007,Kafe Senja Rumbai,kafe,Rumbai,Pekanbaru,72,kursi,sintetis
+PG-008,Kopi Simpang Tenayan Raya,kafe,Tenayan Raya,Pekanbaru,23,kursi,sintetis
+PG-009,Kopi Sudut Sail,kafe,Sail,Pekanbaru,57,kursi,sintetis
+PG-010,Kopi Rintik Rumbai,kafe,Rumbai,Pekanbaru,41,kursi,sintetis
+PG-011,Kafe Bayang Bukit Raya,kafe,Bukit Raya,Pekanbaru,76,kursi,sintetis
+PG-012,Kopi Lentera Tuah Madani,kafe,Tuah Madani,Pekanbaru,70,kursi,sintetis
+PG-013,Kafe Akar Sail,kafe,Sail,Pekanbaru,31,kursi,sintetis
+PG-014,Kopi Tepian Bukit Raya,kafe,Bukit Raya,Pekanbaru,51,kursi,sintetis
+PG-015,Kopi Sampan Payung Sekaki,kafe,Payung Sekaki,Pekanbaru,34,kursi,sintetis
+PG-016,Kafe Selasih Bukit Raya,kafe,Bukit Raya,Pekanbaru,61,kursi,sintetis
+PG-017,Resto Tepian Siak Sail,restoran,Sail,Pekanbaru,99,kursi,sintetis
+PG-018,Resto Laksa Riau Sail,restoran,Sail,Pekanbaru,73,kursi,sintetis
+PG-019,Rumah Makan Lado Mudo Tenayan Raya,restoran,Tenayan Raya,Pekanbaru,105,kursi,sintetis
+PG-020,Resto Bolu Kemojo Binawidya,restoran,Binawidya,Pekanbaru,82,kursi,sintetis
+PG-021,Rumah Makan Sagu Raya Rumbai,restoran,Rumbai,Pekanbaru,74,kursi,sintetis
+PG-022,Resto Gulai Patin Rumbai,restoran,Rumbai,Pekanbaru,104,kursi,sintetis
+PG-023,Rumah Makan Asam Pedas Binawidya,restoran,Binawidya,Pekanbaru,133,kursi,sintetis
+PG-024,Rumah Makan Selera Kampung Lima Puluh,restoran,Lima Puluh,Pekanbaru,87,kursi,sintetis
+PG-025,Rumah Makan Pondok Serai Sukajadi,restoran,Sukajadi,Pekanbaru,106,kursi,sintetis
+PG-026,Resto Ikan Salai Sukajadi,restoran,Sukajadi,Pekanbaru,95,kursi,sintetis
+PG-027,Hotel Kota Bertuah,hotel,Sukajadi,Pekanbaru,151,kamar,sintetis
+PG-028,Hotel Embun Pagi,hotel,Tuah Madani,Pekanbaru,173,kamar,sintetis
+PG-029,Hotel Tepian Permai,hotel,Kulim,Pekanbaru,147,kamar,sintetis
+PG-030,Hotel Selasih Raya,hotel,Tenayan Raya,Pekanbaru,94,kamar,sintetis
+PG-031,Hotel Lancang Indah,hotel,Sail,Pekanbaru,47,kamar,sintetis
+PG-032,Hotel Sampan Emas,hotel,Payung Sekaki,Pekanbaru,128,kamar,sintetis
+PG-033,Karaoke Bintang Malam,karaoke,Pekanbaru Kota,Pekanbaru,19,room,sintetis
+PG-034,Karaoke Suara Emas,karaoke,Binawidya,Pekanbaru,21,room,sintetis
+PG-035,Karaoke Gema Senja,karaoke,Rumbai,Pekanbaru,30,room,sintetis
+PG-036,Karaoke Nada Ceria,karaoke,Sail,Pekanbaru,13,room,sintetis
+PG-037,Karaoke Irama Kita,karaoke,Lima Puluh,Pekanbaru,28,room,sintetis
+PG-038,Pusat Belanja Kota Lama,pusat_perbelanjaan,Payung Sekaki,Pekanbaru,15100,m2,sintetis
+PG-039,Pusat Belanja Tepian Plaza,pusat_perbelanjaan,Payung Sekaki,Pekanbaru,11800,m2,sintetis
+PG-040,Pusat Belanja Riau Sentosa,pusat_perbelanjaan,Bukit Raya,Pekanbaru,7400,m2,sintetis
