@@ -191,6 +191,7 @@ function tanyaContoh(d, pertanyaan) {
         terpotong: false,
       },
       elements: t.elements,
+      bukti: { sumber: 'query' },
       biaya: { token_masuk: 0, token_keluar: 0, usd: 0 },
     }
   }

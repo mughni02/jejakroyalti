@@ -198,7 +198,13 @@ lanjutan seperti "jelaskan maksud, langkah, dan hasilnya" bisa dijawab tanpa mem
   "durasi_detik": 4.2
 }
 ```
-`tabel` dan `elements` boleh `null`. Error LLM (401/402/429/timeout) dikembalikan sebagai `{"detail": "…"}` dengan status 502/503.
+`tabel` dan `elements` boleh `null`.
+`bukti` = `{"sumber": "query" | "royalti" | "otomatis"}` (atau `null` kalau tidak ada graf): asal graf bukti di `elements`.
+Backend selalu mengusahakan `elements` terisi supaya UI menampilkan node yang membuktikan jawaban:
+`query` = node/path dari query agen sendiri (relasi di antara node itu dilengkapi dari Neo4j);
+`royalti` = jalur perhitungan `estimasi_royalti` (tempat usaha → 5 rekaman teratas → lagu → pencipta/pelaku/label → LMK);
+`otomatis` = dicocokkan dari ID parameter dan nama di hasil kalau query hanya mengembalikan teks/angka.
+Node di `elements` boleh punya `disebut: true` (diisi frontend untuk node yang namanya muncul di jawaban). Error LLM (401/402/429/timeout) dikembalikan sebagai `{"detail": "…"}` dengan status 502/503.
 
 ## Kelola data (tulis)
 

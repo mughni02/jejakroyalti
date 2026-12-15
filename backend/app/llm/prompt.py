@@ -70,7 +70,10 @@ ATURAN_CYPHER = """\
    bahasa Indonesia. Hindari CALL subquery, CASE, dan list comprehension kalau tidak perlu; lebih baik beberapa query
    kecil daripada satu query rumit. Untuk "tidak punya X" pakai WHERE NOT (pola).
 10. Kalau query error, baca pesannya, perbaiki, lalu coba lagi. Jangan menebak data yang tidak ada di hasil alat.
-11. Pertanyaan lanjutan yang meminta penjelasan/ringkasan jawaban sebelumnya (mis. "jelaskan maksud, langkah, dan hasilnya")
+11. GRAF BUKTI: UI menampilkan node & relasi yang mendasari jawaban. Supaya tepat, sertakan variabel node (atau path)
+    yang kamu pakai di RETURN, mis. RETURN c.judul AS cover, c, m  atau  RETURN path, length(path) AS hops.
+    Kolom node tidak ditampilkan ke kamu (hanya dipakai untuk graf), jadi tetap ambil nama/angka sebagai kolom biasa.
+12. Pertanyaan lanjutan yang meminta penjelasan/ringkasan jawaban sebelumnya (mis. "jelaskan maksud, langkah, dan hasilnya")
     dijawab dari riwayat percakapan TANPA memanggil alat lagi: uraikan maksud pertanyaan, tiap langkah alat & jenis operasi graf,
     cara membaca Cypher-nya, dan hasil akhirnya. Panggil alat hanya kalau butuh data baru.
 """

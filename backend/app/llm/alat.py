@@ -14,6 +14,7 @@ from .. import royalti
 from ..config import pengaturan
 from ..db import baca, satu
 from ..graf import info_node, nama_node
+from . import bukti
 from .validasi import GalatCypher, jalankan_aman
 
 LABEL_ENTITAS = ["Lagu", "Rekaman", "Musisi", "Pengguna", "Label", "Penerbit", "LMK", "Daerah"]
@@ -163,22 +164,36 @@ def cari_entitas(teks: str, label: str | None = None):
 
 
 # ---------------------------------------------------------------- 2. jalankan_cypher
+def _kolom_graf(baris: list, i: int) -> bool:
+    """Kolom yang isinya node/relationship saja (tidak ada nilai lain) → hanya dipakai untuk graf bukti."""
+    nilai = [b[i] for b in baris if b[i] is not None]
+    return bool(nilai) and all(isinstance(v, (Node, Relationship)) for v in nilai)
+
+
 def jalankan_cypher(query: str, params: dict | None = None):
     if params is not None and not isinstance(params, dict):
         raise GalatAlat("'params' harus berupa objek JSON.")
-    kolom, baris, terpotong = jalankan_aman(query, params or {})
-    data = [dict(zip(kolom, (_ringkas_llm(v) for v in b))) for b in baris[:MAKS_BARIS_LLM]]
-    untuk_llm = {"kolom": kolom, "jumlah_baris": len(baris), "baris": data}
+    params = params or {}
+    kolom, baris, terpotong = jalankan_aman(query, params)
+    # Kolom berisi node/relationship dibuang dari tabel & data LLM (nama sudah ada di kolom lain, hemat token),
+    # tetapi tetap dipakai untuk graf bukti. Kalau SEMUA kolom node, tampilkan apa adanya.
+    tampil = [i for i in range(len(kolom)) if not _kolom_graf(baris, i)] or list(range(len(kolom)))
+    kolom_tampil = [kolom[i] for i in tampil]
+    data = [{kolom[i]: _ringkas_llm(b[i]) for i in tampil} for b in baris[:MAKS_BARIS_LLM]]
+    untuk_llm = {"kolom": kolom_tampil, "jumlah_baris": len(baris), "baris": data}
     if terpotong:
         untuk_llm["catatan"] = "hasil dipotong pada 200 baris"
     elif len(baris) > MAKS_BARIS_LLM:
         untuk_llm["catatan"] = f"hanya {MAKS_BARIS_LLM} baris pertama yang ditampilkan ke LLM"
-    tabel = {"kolom": kolom, "baris": [[_sel_ui(v) for v in b] for b in baris], "terpotong": terpotong} if baris else None
+    tabel = {"kolom": kolom_tampil, "baris": [[_sel_ui(b[i]) for i in tampil] for b in baris], "terpotong": terpotong} if baris else None
     return untuk_llm, {
         "ringkasan": f"{len(baris)} baris" + (" (dipotong)" if terpotong else ""),
         "cypher": query.strip(),
         "tabel": tabel,
         "nilai_graf": baris,
+        # bahan graf bukti otomatis kalau query tidak mengembalikan node
+        "bukti_ids": [v for v in params.values() if isinstance(v, str)],
+        "bukti_teks": bukti.kumpulkan_teks([[b[i] for i in tampil] for b in baris]),
     }
 
 
@@ -216,8 +231,10 @@ def estimasi_royalti(pengguna_id: str, bulan: str | None = None):
     }
     return untuk_llm, {
         "ringkasan": f"dana Rp{h['ringkasan']['dana_rp']:,} ({h['ringkasan']['status_dana']}), {len(penerima)} penerima".replace(",", "."),
-        "cypher": h["cypher"],
+        "cypher": [*h["cypher"], *bukti.CYPHER_BUKTI_ROYALTI],
         "tabel": tabel,
+        "nilai_graf": bukti.baris_estimasi(pid, bulan),
+        "sumber_graf": "royalti",
     }
 
 

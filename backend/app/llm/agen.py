@@ -11,6 +11,7 @@ import time
 from ..config import pengaturan
 from ..graf import PengumpulGraf
 from . import alat as modul_alat
+from . import bukti
 from .klien import KlienLLM
 from .prompt import prompt_sistem
 
@@ -60,6 +61,9 @@ def jawab(pertanyaan: str, model: str | None = None, riwayat: list[dict] | None 
     cypher: list[str] = []
     tabel = None
     graf = PengumpulGraf()
+    sumber_graf = None            # 'query' | 'royalti' | 'otomatis'
+    bahan_ids: list[str] = []
+    bahan_teks: list[str] = []
     biaya = {"token_masuk": 0, "token_keluar": 0, "usd": 0.0, "panggilan": 0}
     mulai = time.time()
 
@@ -102,6 +106,10 @@ def jawab(pertanyaan: str, model: str | None = None, riwayat: list[dict] | None 
                 tabel = ui["tabel"]
             if ui.get("nilai_graf"):
                 graf.tambah(ui["nilai_graf"])
+                if len(graf.node) and sumber_graf is None:
+                    sumber_graf = ui.get("sumber_graf", "query")
+            bahan_ids += ui.get("bukti_ids") or []
+            bahan_teks += ui.get("bukti_teks") or []
             isi = json.dumps(hasil_llm, ensure_ascii=False, default=str)
             if len(isi) > MAKS_ISI_TOOL:
                 isi = isi[:MAKS_ISI_TOOL] + ' …[dipotong]"}'
@@ -118,6 +126,22 @@ def jawab(pertanyaan: str, model: str | None = None, riwayat: list[dict] | None 
         jawaban = h.pesan.get("content") or "Maaf, jawaban tidak bisa disusun."
 
     biaya["usd"] = round(biaya["usd"], 6)
+
+    # Query mengembalikan node tanpa relasinya → lengkapi dengan relasi di antara node-node itu
+    if sumber_graf == "query" and graf.node:
+        try:
+            graf.tambah(bukti.relasi_antar(list(graf.eid_ke_id)))
+        except Exception:
+            pass
+
+    # Tidak ada node dari query/royalti → cari dari ID parameter dan nama di hasil (gagal tidak boleh merusak jawaban)
+    if not graf.node and (bahan_ids or bahan_teks):
+        try:
+            graf.tambah(bukti.baris_dari_hasil(bahan_ids, bahan_teks))
+            sumber_graf = "otomatis" if graf.node else None
+        except Exception:
+            sumber_graf = None
+
     return {
         "jawaban": jawaban,
         "model": model,
@@ -125,6 +149,7 @@ def jawab(pertanyaan: str, model: str | None = None, riwayat: list[dict] | None 
         "cypher": cypher,
         "tabel": tabel,
         "elements": graf.elements(),
+        "bukti": {"sumber": sumber_graf} if graf.node else None,
         "biaya": biaya,
         "durasi_detik": round(time.time() - mulai, 1),
     }

@@ -4,6 +4,61 @@ Semua perubahan file dicatat di sini (terbaru di atas). Git commit menyusul sesu
 
 ---
 
+## 2026-12-15 · Perbaikan graf bukti: jawaban berbentuk daftar tidak punya graf
+
+Temuan pengguna: graf node tidak terlihat untuk sebagian jawaban. Penyebab: untuk jawaban berupa daftar entitas tanpa relasi
+(mis. 5 tempat karaoke teratas), node yang cocok lewat nama dibuang karena "tidak berhubungan". Perbaikan:
+- `backend/app/llm/bukti.py`: kalau tidak ada satu pun node yang berhubungan, semua node yang cocok (maks. 40) ditampilkan apa adanya,
+  seperti hasil `MATCH (n:Pengguna) RETURN n` di Neo4j Browser. Nama kembar tetap dibuang kalau ada node lain yang berhubungan.
+- `frontend/.../GrafView.vue`: graf tanpa relasi disusun rapat dalam kisi (label tidak bertabrakan).
+- `frontend/.../TanyaRoyalti.vue`: penanda "Lihat graf bukti · N node" di atas jawaban, melompat ke graf di bawah.
+- Tes baru `test_daftar_entitas_tanpa_relasi_tetap_tampil`; 81 tes lulus. Uji nyata: "Tempat usaha mana yang paling sering
+  memutar lagu pada Oktober 2026?" → 5 node tempat usaha ($0,002).
+
+## 2026-12-15 · Preview pertanyaan, reset dari awal, dan reset pertanyaan (halaman Tanya Royalti)
+
+Permintaan pengguna: ada preview pertanyaan; kalau diklik bisa di-reset dari awal; plus reset pertanyaan. Kalimatnya bisa dibaca
+lebih dari satu cara (bagian "4" kurang jelas), jadi versi ini mencakup beberapa pembacaan sekaligus. Mohon dikoreksi kalau meleset.
+
+Tombol **Pertanyaan** di atas kotak tanya membuka panel *Preview pertanyaan*:
+- **Sudah ditanyakan**: daftar pertanyaan sesi ini. Klik = lompat ke jawabannya. Tombol **Ulangi dari sini** membuang pertanyaan itu
+  dan semua sesudahnya lalu mengisi kotak tanya dengan teksnya (tidak langsung dikirim, jadi tidak memakai kredit sebelum kirim).
+- **Pertanyaan contoh**: Q1–Q3 dan 4 contoh lain (7 total) tetap tersedia setelah percakapan dimulai. Klik = tanya; kalau sudah
+  ada percakapan, klik **dua kali** untuk **reset dari awal** lalu menanyakannya (dua kali karena memakai kredit LLM).
+- **Reset pertanyaan** (header dan di sebelah tombol Pertanyaan): hapus semua dan kembali ke layar awal.
+
+Diubah: `frontend/src/pages/TanyaRoyalti.vue`. Diuji di mode contoh (tanpa kredit LLM): 8 skenario lolos (dua pertanyaan, panel,
+lompat, konfirmasi klik pertama, reset + tanya, ulangi dari sini, reset), konsol bersih.
+
+## 2026-12-15 · Graf bukti: setiap jawaban LLM menampilkan node yang mendasarinya
+
+Permintaan pengguna: saat pertanyaan dijawab, tampilkan node yang membuktikan hasil jawaban LLM.
+Sebelumnya graf hanya muncul kalau query LLM kebetulan mengembalikan node; jawaban berbentuk teks/angka (mis. "siapa pencipta
+Sephia") tidak punya graf.
+
+**Tiga sumber graf (dari yang paling akurat), tercatat di respons `bukti.sumber`:**
+1. `query`: query LLM mengembalikan node/relationship/path. Relasi di antara node itu dilengkapi dari Neo4j (kalau LLM hanya
+   mengembalikan node, mis. Sephia sebelumnya "3 node · 0 relasi").
+2. `royalti`: `estimasi_royalti` membangun graf perhitungannya: tempat usaha → 5 rekaman paling sering diputar → lagu →
+   pencipta, pelaku, label → LMK (Kopi Kampus: 35 node, 49 relasi).
+3. `otomatis`: hasil query hanya teks → node dicari dari ID parameter dan nama di hasil, lalu relasinya diambil. Node yang hanya
+   cocok lewat nama dan tidak punya relasi ke node lain dibuang (nama kembar tidak jadi node sendirian). UI memberi catatan
+   bahwa graf ini dicocokkan otomatis.
+
+| File | Perubahan |
+|---|---|
+| `backend/app/llm/bukti.py` (baru) | Query graf bukti (satu pola MATCH → RETURN), `baris_estimasi`, `baris_dari_hasil`, `relasi_antar` |
+| `backend/app/db.py` | `baca_mentah()`: query baca yang mengembalikan objek Node/Relationship asli |
+| `backend/app/llm/alat.py` | Kolom node/relationship tidak diulang di tabel dan data LLM (hemat token), tetap dipakai untuk graf; `estimasi_royalti` mengirim graf |
+| `backend/app/llm/agen.py` | Mengumpulkan bahan bukti, melengkapi relasi, fallback otomatis (gagal tidak merusak jawaban), respons `bukti` |
+| `backend/app/llm/prompt.py` | Aturan 11: sertakan variabel node/path di RETURN supaya graf tepat |
+| `frontend/.../TanyaRoyalti.vue` | Graf tampil langsung di bawah jawaban (bukan tab terpisah) dengan jumlah node/relasi dan keterangan sumber; node yang disebut di jawaban diberi sorotan |
+| `frontend/.../GrafView.vue` | Sorotan `disebut`, entri legenda, jarak antar node lebih lebar untuk graf besar |
+| `backend/tests/test_bukti.py` (baru) | 7 tes: ketiga sumber, nama kembar, kolom node tidak diulang, relasi dilengkapi |
+
+**Diuji:** 80 tes lulus. Tiga pertanyaan nyata lewat UI: pencipta Sephia (3 node, 2 relasi), royalti Kafe Embun Kulim (35 node,
+49 relasi), jalur label ke Iwan Fals (6 node, 5 relasi). Biaya LLM ±$0,003 per pertanyaan, tidak bertambah berarti.
+
 ## 2026-12-08 · Cypher disederhanakan mengikuti materi praktikum P1–P3
 
 Permintaan pengguna: Cypher dibuat lebih mudah dimengerti dan disesuaikan dengan materi praktikum (P1 CREATE/MATCH,

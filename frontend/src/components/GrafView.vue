@@ -40,6 +40,7 @@ const legenda = computed(() => {
   if (nodes.some((n) => n.jenis === 'sampling')) tambahan.push({ kunci: 'sampling', teks: 'Sampling', gaya: 'putus' })
   if (nodes.some((n) => n.tanda === 'pelanggaran'))
     tambahan.push({ kunci: 'pelanggaran', teks: 'Tanpa lisensi aktif', gaya: 'kritis' })
+  if (nodes.some((n) => n.disebut)) tambahan.push({ kunci: 'disebut', teks: 'Disebut di jawaban', gaya: 'disebut' })
   return { label, tambahan }
 })
 
@@ -65,8 +66,16 @@ function opsiTata(nodes) {
     const posisi = Object.fromEntries(nodes.map((n, i) => [n.data.id, { x: i * 190, y: 0 }]))
     return { name: 'preset', positions: (node) => posisi[node.id()], padding: 40 }
   }
+  // tanpa relasi sama sekali (mis. daftar tempat usaha): susun rapi dalam kisi, label tidak bertabrakan
+  if (!(props.elements?.edges?.length)) {
+    const kolom = nodes.length <= 6 ? nodes.length : Math.ceil(Math.sqrt(nodes.length * 2.2))
+    const posisi = Object.fromEntries(nodes.map((n, i) => [n.data.id, { x: (i % kolom) * 190, y: Math.floor(i / kolom) * 96 }]))
+    return { name: 'preset', positions: (node) => posisi[node.id()], padding: 40 }
+  }
   if (props.tata === 'konsentris') return { name: 'concentric', padding: 28, minNodeSpacing: 22 }
-  return { name: 'cose', padding: 28, animate: false, randomize: false, nodeRepulsion: () => 9000, idealEdgeLength: () => 80 }
+  // graf besar diberi jarak lebih lebar supaya label tidak bertumpuk
+  const n = nodes.length
+  return { name: 'cose', padding: 30, animate: false, randomize: false, nodeRepulsion: () => 9000 + n * 900, idealEdgeLength: () => 80 + Math.min(n, 60) * 1.6, nodeOverlap: 24 }
 }
 
 function buatGaya() {
@@ -102,6 +111,10 @@ function buatGaya() {
   },
   { selector: 'node[jenis = "asli"]', style: { 'border-color': TINTA, 'border-width': 2.5 } },
   { selector: 'node[jenis = "sampling"]', style: { 'border-color': TINTA, 'border-width': 2, 'border-style': 'dashed' } },
+  {
+    selector: 'node[?disebut]',
+    style: { 'underlay-color': warnaCss('info'), 'underlay-opacity': 0.28, 'underlay-padding': 7, 'underlay-shape': 'ellipse', 'font-weight': 700 },
+  },
   { selector: 'node[tanda = "pelanggaran"]', style: { 'border-color': KRITIS, 'border-width': 3.5 } },
   {
     selector: 'node[tanda = "akar"], node[tanda = "asal"], node[tanda = "tujuan"]',
@@ -258,6 +271,7 @@ const infoTambahan = computed(() =>
             'border-2 border-tinta': t.gaya === 'tebal',
             'border-[1.5px] border-dashed border-tinta': t.gaya === 'putus',
             'border-[2.5px] border-kritis': t.gaya === 'kritis',
+            'border-[3px] border-info/40 bg-info/30': t.gaya === 'disebut',
           }"
         />{{ t.teks }}
       </span>

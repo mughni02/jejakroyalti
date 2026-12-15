@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
-import { ArrowUp, Eraser, CornerDownLeft } from 'lucide-vue-next'
+import { ArrowUp, RotateCcw, CornerDownLeft, ListChecks, ChevronDown, X, Network } from 'lucide-vue-next'
 import { api } from '../api/klien.js'
 import { kesehatan } from '../lib/muat.js'
 import { fmtUsd, fmtToken } from '../lib/format.js'
@@ -30,6 +30,23 @@ const pendek = (m) => (m || '').split('/').pop()
 const sedangMemuat = computed(() => riwayat.value.some((e) => e.status === 'memuat'))
 const biayaSesi = computed(() => riwayat.value.reduce((a, e) => a + (e.hasil?.biaya?.usd ?? 0), 0))
 
+const KET_BUKTI = {
+  query: 'Node dan relasi diambil langsung dari hasil query yang dijalankan agen.',
+  royalti: 'Jalur perhitungan royalti: tempat usaha → rekaman yang paling sering diputar → lagu → pencipta, pelaku, label → LMK (maks. 5 rekaman teratas).',
+  otomatis:
+    'Dicocokkan otomatis dari ID dan nama di hasil query, karena query tidak mengembalikan node. Nama yang sama bisa merujuk ke node berbeda.',
+}
+
+// Tandai node yang namanya disebut di teks jawaban (dipakai untuk sorotan di graf)
+function tandaiDisebut(hasil) {
+  const teks = (hasil?.jawaban || '').toLowerCase()
+  for (const n of hasil?.elements?.nodes ?? []) {
+    const nama = (n.nama || '').toLowerCase()
+    n.disebut = nama.length >= 3 && teks.includes(nama)
+  }
+}
+
+const document = window.document // dipakai di template untuk lompat ke graf bukti
 const md = (teks) => DOMPurify.sanitize(marked.parse(teks || '', { breaks: false }))
 
 async function kirim(teks) {
@@ -63,7 +80,9 @@ async function kirim(teks) {
   await nextTick()
   daftarEl.value?.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   try {
-    e.hasil = await api.post('/tanya', { pertanyaan, model: e.model, riwayat: konteks })
+    const hasil = await api.post('/tanya', { pertanyaan, model: e.model, riwayat: konteks })
+    tandaiDisebut(hasil)
+    e.hasil = hasil
     e.status = 'selesai'
   } catch (err) {
     e.galat = err.message
@@ -76,8 +95,56 @@ function ulangi(e) {
   kirim(e.pertanyaan)
 }
 
-function bersihkan() {
+// ---- Panel "Pertanyaan": preview pertanyaan yang sudah diajukan + pertanyaan contoh
+const panelBuka = ref(false)
+const tungguKonfirmasi = ref(null)   // teks pertanyaan yang menunggu klik kedua
+let pewaktuKonfirmasi = null
+
+const SEMUA_CONTOH = [
+  ...PERTANYAAN_UJI.map((q) => ({ kode: q.kode, teks: q.teks })),
+  ...CONTOH_LAIN.map((teks, i) => ({ kode: String(i + 1), teks })),
+]
+const ringkas = (t, n = 70) => (t.length > n ? t.slice(0, n).trimEnd() + '…' : t)
+
+function lompatKe(e) {
+  panelBuka.value = false
+  document.getElementById('tanya-' + e.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+// Reset dari awal lalu tanya pertanyaan ini. Memakai kredit LLM, jadi kalau sudah ada percakapan perlu klik dua kali.
+function mulaiDari(teks) {
+  if (sedangMemuat.value) return
+  if (riwayat.value.length && tungguKonfirmasi.value !== teks) {
+    tungguKonfirmasi.value = teks
+    clearTimeout(pewaktuKonfirmasi)
+    pewaktuKonfirmasi = setTimeout(() => (tungguKonfirmasi.value = null), 3500)
+    return
+  }
+  tungguKonfirmasi.value = null
   riwayat.value = []
+  panelBuka.value = false
+  kirim(teks)
+}
+
+// Ulangi dari sebuah pertanyaan: buang pertanyaan itu dan semua sesudahnya, lalu taruh teksnya di kotak tanya
+// (tidak langsung dikirim, jadi tidak memakai kredit sebelum Anda menekan kirim).
+function ulangiDari(e) {
+  const i = riwayat.value.indexOf(e)
+  if (i < 0) return
+  riwayat.value = riwayat.value.slice(0, i)
+  masukan.value = e.pertanyaan
+  panelBuka.value = false
+  aturTinggi()
+  nextTick(() => kotak.value?.focus())
+}
+
+function resetPertanyaan() {
+  riwayat.value = []
+  masukan.value = ''
+  tungguKonfirmasi.value = null
+  panelBuka.value = false
+  aturTinggi()
+  window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 function tombol(ev) {
@@ -103,7 +170,6 @@ function tabTersedia(e) {
   if (h.langkah?.length) t.push({ kunci: 'langkah', judul: 'Langkah agen', n: h.langkah.length })
   if (h.cypher?.length) t.push({ kunci: 'cypher', judul: 'Cypher', n: h.cypher.length })
   if (h.tabel?.baris?.length) t.push({ kunci: 'tabel', judul: 'Tabel', n: h.tabel.baris.length })
-  if (h.elements?.nodes?.length) t.push({ kunci: 'graf', judul: 'Graf', n: h.elements.nodes.length })
   return t
 }
 
@@ -142,8 +208,8 @@ const ringkasArg = (a) => {
         <span class="text-tinta-3">Biaya sesi</span>
         <span class="font-mono font-semibold">{{ fmtUsd(biayaSesi) }}</span>
       </div>
-      <button v-if="riwayat.length" class="tombol t-hantu" @click="bersihkan">
-        <Eraser class="size-3.5" /> Bersihkan
+      <button v-if="riwayat.length" class="tombol t-kedua" title="Hapus semua pertanyaan dan mulai dari awal" @click="resetPertanyaan">
+        <RotateCcw class="size-3.5" /> Reset pertanyaan
       </button>
     </KepalaHalaman>
 
@@ -189,7 +255,7 @@ const ringkasArg = (a) => {
 
         <!-- Transkrip -->
         <div ref="daftarEl">
-          <article v-for="(e, i) in riwayat" :key="e.id" class="py-6 border-b border-garis last:border-b-0 scroll-mt-4">
+          <article v-for="(e, i) in riwayat" :id="'tanya-' + e.id" :key="e.id" class="py-6 border-b border-garis last:border-b-0 scroll-mt-4">
             <div class="grid grid-cols-[36px_minmax(0,1fr)] gap-x-2">
               <span class="font-mono text-[11px] text-tinta-3 pt-1">#{{ i + 1 }}</span>
               <h2 class="text-[16px] font-semibold leading-snug tracking-[-0.01em]">{{ e.pertanyaan }}</h2>
@@ -233,7 +299,39 @@ const ringkasArg = (a) => {
                   </button>
                 </nav>
 
-                <div v-if="e.tab === 'jawaban'" class="prosa" v-html="md(e.hasil.jawaban)" />
+                <template v-if="e.tab === 'jawaban'">
+                  <button
+                    v-if="e.hasil.elements?.nodes?.length"
+                    type="button"
+                    class="mb-1 inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-info/40 bg-info-latar text-info-teks text-[12px] font-semibold hover:border-info transition-colors"
+                    @click="document.getElementById('bukti-' + e.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })"
+                  >
+                    <Network class="size-3.5" /> Lihat graf bukti · {{ e.hasil.elements.nodes.length }} node
+                  </button>
+                  <div class="prosa" v-html="md(e.hasil.jawaban)" />
+
+                  <!-- Graf bukti: node & relasi di Neo4j yang mendasari jawaban -->
+                  <section v-if="e.hasil.elements?.nodes?.length" :id="'bukti-' + e.id" class="mt-5 scroll-mt-4" aria-label="Graf bukti">
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2">
+                      <h3 class="text-[13.5px] font-semibold">Bukti di graf Neo4j</h3>
+                      <span class="font-mono text-[11px] text-tinta-3">
+                        {{ e.hasil.elements.nodes.length }} node · {{ e.hasil.elements.edges.length }} relasi
+                      </span>
+                    </div>
+                    <GrafView
+                      :elements="e.hasil.elements"
+                      :tata="e.hasil.elements.nodes.some((n) => n.tanda === 'akar') ? 'pohon' : 'cose'"
+                      :tinggi="e.hasil.elements.nodes.length > 20 ? '520px' : '400px'"
+                    />
+                    <p class="mt-1.5 text-[11.5px] text-tinta-3 leading-relaxed">
+                      {{ KET_BUKTI[e.hasil.bukti?.sumber] ?? KET_BUKTI.query }}
+                      Node bergaris biru muda = disebut di jawaban. Klik node untuk melihat detail.
+                    </p>
+                  </section>
+                  <p v-else-if="e.hasil.langkah?.length" class="mt-4 text-[12px] text-tinta-3">
+                    Tidak ada node yang bisa ditampilkan untuk jawaban ini (hasilnya berupa angka atau teks saja).
+                  </p>
+                </template>
 
                 <ol v-else-if="e.tab === 'langkah'" class="relative space-y-0">
                   <li
@@ -268,13 +366,6 @@ const ringkasArg = (a) => {
                   </div>
                 </div>
 
-                <GrafView
-                  v-else-if="e.tab === 'graf'"
-                  :elements="e.hasil.elements"
-                  :tata="e.hasil.elements.nodes.some((n) => n.tanda === 'akar') ? 'pohon' : 'cose'"
-                  tinggi="420px"
-                />
-
                 <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-tinta-3">
                   <span>{{ pendek(e.hasil.model) }}</span>
                   <span v-if="e.hasil.durasi_detik != null">{{ String(e.hasil.durasi_detik).replace('.', ',') }} dtk</span>
@@ -290,7 +381,85 @@ const ringkasArg = (a) => {
 
     <!-- Kotak tanya -->
     <div class="sticky bottom-0 z-10 px-6 lg:px-8 pb-5 pt-3 bg-linear-to-t from-kertas via-kertas to-kertas/0">
-      <form class="max-w-[920px]" @submit.prevent="kirim()">
+      <form class="max-w-[920px] relative" @submit.prevent="kirim()">
+        <!-- Panel preview pertanyaan -->
+        <div class="flex items-center gap-2 mb-2 w-fit bg-kertas rounded-md">
+          <button
+            type="button"
+            class="tombol t-kedua t-kecil"
+            :aria-expanded="panelBuka"
+            @click="panelBuka = !panelBuka"
+          >
+            <ListChecks class="size-3.5" /> Pertanyaan
+            <span v-if="riwayat.length" class="font-mono text-[10.5px] text-tinta-3">{{ riwayat.length }} diajukan</span>
+            <ChevronDown class="size-3.5 transition-transform duration-150" :class="panelBuka ? 'rotate-180' : ''" />
+          </button>
+          <button
+            v-if="riwayat.length"
+            type="button"
+            class="tombol t-hantu t-kecil"
+            @click="resetPertanyaan"
+          >
+            <RotateCcw class="size-3.5" /> Reset
+          </button>
+        </div>
+
+        <div
+          v-if="panelBuka"
+          class="absolute bottom-full left-0 right-0 mb-2 max-h-[min(60vh,520px)] overflow-auto rounded-lg border border-garis-kuat bg-panel shadow-[0_16px_40px_-16px_rgba(var(--bayangan),0.35)]"
+        >
+          <div class="flex items-center justify-between px-4 h-10 border-b border-garis sticky top-0 bg-panel z-[1]">
+            <span class="label-bagian">Preview pertanyaan</span>
+            <button type="button" class="grid place-items-center size-7 rounded hover:bg-sorot text-tinta-3" aria-label="Tutup" @click="panelBuka = false">
+              <X class="size-4" />
+            </button>
+          </div>
+
+          <div v-if="riwayat.length" class="py-2 border-b border-garis">
+            <div class="px-4 py-1 text-[11.5px] text-tinta-3">Sudah ditanyakan · klik untuk lompat ke jawabannya</div>
+            <ul>
+              <li v-for="(e, i) in riwayat" :key="e.id" class="group flex items-center gap-2 px-2">
+                <button type="button" class="flex-1 min-w-0 text-left flex items-baseline gap-2 px-2 py-1.5 rounded hover:bg-sorot" @click="lompatKe(e)">
+                  <span class="font-mono text-[11px] text-tinta-3 w-6 shrink-0">#{{ i + 1 }}</span>
+                  <span class="truncate text-[13px]" :title="e.pertanyaan">{{ ringkas(e.pertanyaan, 90) }}</span>
+                  <span v-if="e.status === 'memuat'" class="text-[11px] text-tinta-3 shrink-0">memuat…</span>
+                  <span v-else-if="e.status === 'galat'" class="text-[11px] text-kritis-teks shrink-0">galat</span>
+                </button>
+                <button
+                  type="button"
+                  class="tombol t-hantu t-kecil shrink-0 opacity-0 group-hover:opacity-100 focus:opacity-100"
+                  title="Buang pertanyaan ini dan semua sesudahnya, lalu isi kotak tanya dengan teks ini"
+                  @click="ulangiDari(e)"
+                >
+                  <RotateCcw class="size-3" /> Ulangi dari sini
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div class="py-2">
+            <div class="px-4 py-1 text-[11.5px] text-tinta-3">
+              Pertanyaan contoh ·
+              {{ riwayat.length ? 'klik dua kali untuk reset dari awal lalu menanyakannya' : 'klik untuk menanyakan' }}
+            </div>
+            <ul>
+              <li v-for="c in SEMUA_CONTOH" :key="c.kode + c.teks" class="px-2">
+                <button
+                  type="button"
+                  class="w-full text-left flex items-baseline gap-2 px-2 py-1.5 rounded transition-colors"
+                  :class="tungguKonfirmasi === c.teks ? 'bg-kritis-latar text-kritis-teks' : 'hover:bg-sorot'"
+                  :disabled="sedangMemuat"
+                  @click="mulaiDari(c.teks)"
+                >
+                  <span class="font-mono text-[11px] w-6 shrink-0" :class="c.kode.startsWith('Q') ? 'font-semibold text-tinta-2' : 'text-tinta-3'">{{ c.kode.startsWith('Q') ? c.kode : '·' }}</span>
+                  <span class="text-[13px] leading-snug" :title="c.teks">{{ ringkas(c.teks, 120) }}</span>
+                  <span v-if="tungguKonfirmasi === c.teks" class="ml-auto text-[11.5px] font-semibold shrink-0">Klik lagi: reset & tanya</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
         <div
           class="flex items-end gap-2 rounded-lg border border-garis-kuat bg-panel p-2 pl-3.5 shadow-[0_8px_30px_-16px_rgba(var(--bayangan),0.25)] focus-within:border-tinta transition-colors"
         >

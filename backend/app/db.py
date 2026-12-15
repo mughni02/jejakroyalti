@@ -58,6 +58,14 @@ def baca(query: str, **params) -> list[dict]:
     return [ke_json(r.data()) for r in rekaman]
 
 
+def baca_mentah(query: str, **params) -> list[list]:
+    """Query baca yang mengembalikan nilai asli driver (Node, Relationship, Path) per baris.
+
+    Dipakai untuk membangun graf bukti, yang butuh objek node/relationship, bukan dict JSON."""
+    rekaman, _, _ = driver().execute_query(query, params, routing_=RoutingControl.READ)
+    return [list(r.values()) for r in rekaman]
+
+
 def satu(query: str, **params) -> dict | None:
     baris = baca(query, **params)
     return baris[0] if baris else None
