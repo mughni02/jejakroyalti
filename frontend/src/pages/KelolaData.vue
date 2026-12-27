@@ -182,35 +182,27 @@ const kunciKonfirmasi = (jenis, item) =>
   <div>
     <KepalaHalaman
       judul="Kelola Data"
-      deskripsi="Operasi tulis dasar lewat form (LLM tidak pernah menulis data). Data baru diberi ID berawalan UI- dan sumber input_ui; hanya data ini yang boleh dihapus."
+      deskripsi="Tambah dan ubah data lewat form. LLM tidak pernah menulis ke database, dan hanya data dari halaman ini yang bisa dihapus."
     />
 
-    <div class="px-6 lg:px-8 pb-10 grid lg:grid-cols-[260px_minmax(0,1fr)] gap-6 items-start">
+    <div class="tepi-halaman pb-10 grid lg:grid-cols-[minmax(260px,340px)_minmax(0,1fr)] gap-6 items-start">
       <!-- Daftar aksi -->
-      <nav class="panel overflow-hidden lg:sticky lg:top-4" aria-label="Pilih operasi">
-        <button
-          v-for="a in AKSI"
-          :key="a.kunci"
-          class="w-full text-left px-4 py-3 border-b border-garis last:border-b-0 border-l-2 transition-colors"
-          :class="aksi === a.kunci ? 'bg-sorot border-l-tinta' : 'border-l-transparent hover:bg-sorot/60'"
-          @click="aksi = a.kunci"
-        >
-          <span class="flex items-center gap-2">
-            <span class="text-[13.5px] font-semibold">{{ a.judul }}</span>
-            <span
-              v-if="a.kunci === 'hapus' && jumlahInputUi"
-              class="font-mono text-[10.5px] px-1.5 rounded bg-tinta text-kertas tabular-nums"
-              >{{ jumlahInputUi }}</span
-            >
-            <code class="ml-auto font-mono text-[10px] text-tinta-3">{{ a.operasi }}</code>
+      <nav class="panel !rounded-[28px] p-3 lg:sticky lg:top-6 space-y-0.5" aria-label="Pilih operasi">
+        <button v-for="a in AKSI" :key="a.kunci" class="baris-pilih flex items-center gap-3" :aria-current="aksi === a.kunci" @click="aksi = a.kunci">
+          <span class="min-w-0 flex-1">
+            <span class="flex items-center gap-2 text-[14px] font-medium">
+              {{ a.judul }}
+              <span v-if="a.kunci === 'hapus' && jumlahInputUi" class="text-[11.5px] px-1.5 rounded-full bg-aksen-tombol text-white tabular-nums">{{ jumlahInputUi }}</span>
+            </span>
+            <span class="block mt-0.5 text-[12.5px] text-tinta-2 leading-snug">{{ a.ket }}</span>
           </span>
-          <span class="block mt-0.5 text-[12px] text-tinta-3 leading-snug">{{ a.ket }}</span>
+          <code class="font-mono text-[11.5px] text-tinta-2">{{ a.operasi }}</code>
         </button>
       </nav>
 
       <div class="min-w-0 space-y-5">
         <!-- 1. Tambah cover -->
-        <form v-if="aksi === 'cover'" class="panel p-5 space-y-4" @submit.prevent="kirimCover">
+        <form v-if="aksi === 'cover'" class="panel !rounded-[28px] p-5 lg:p-7 space-y-5" @submit.prevent="kirimCover">
           <div class="grid md:grid-cols-2 gap-4">
             <div>
               <label class="label-isian" for="c-lagu">Lagu yang dicover</label>
@@ -248,12 +240,12 @@ const kunciKonfirmasi = (jenis, item) =>
                 <span
                   v-for="p in cover.pelaku"
                   :key="p.id"
-                  class="inline-flex items-center gap-1 h-7 pl-2.5 pr-1 rounded-md border border-garis-kuat bg-panel text-[12.5px]"
+                  class="inline-flex items-center gap-1 h-8 pl-3.5 pr-1.5 rounded-full border border-garis bg-kartu text-[12.5px]"
                 >
                   {{ p.nama }}
                   <button
                     type="button"
-                    class="grid place-items-center size-5 rounded hover:bg-sorot text-tinta-3 hover:text-tinta"
+                    class="grid place-items-center size-5 rounded-full hover:bg-sorot text-tinta-3 hover:text-tinta"
                     :aria-label="'Hapus ' + p.nama"
                     @click="cover.pelaku = cover.pelaku.filter((x) => x.id !== p.id)"
                   >
@@ -270,16 +262,16 @@ const kunciKonfirmasi = (jenis, item) =>
               </select>
             </div>
           </div>
-          <div class="flex items-center gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
             <button class="tombol t-utama" :disabled="!coverSiap || menyimpan">
               {{ menyimpan ? 'Menyimpan…' : 'Tambah rekaman cover' }}
             </button>
-            <span class="text-[12px] text-tinta-3">Rekaman baru belum punya lisensi cover, jadi akan tercatat sebagai pelanggaran sampai lisensinya ditambahkan.</span>
+            <span class="text-[13px] text-tinta-2">Tanpa lisensi cover, rekaman ini akan ditandai sebagai cover tanpa lisensi aktif.</span>
           </div>
         </form>
 
         <!-- 2. Tambah lisensi -->
-        <form v-else-if="aksi === 'lisensi'" class="panel p-5 space-y-4" @submit.prevent="kirimLisensi">
+        <form v-else-if="aksi === 'lisensi'" class="panel !rounded-[28px] p-5 lg:p-7 space-y-5" @submit.prevent="kirimLisensi">
           <div class="flex flex-wrap gap-6">
             <div>
               <span class="label-isian">Jenis lisensi</span>
@@ -334,14 +326,14 @@ const kunciKonfirmasi = (jenis, item) =>
               <input id="l-nilai" v-model="lis.nilai_rp" type="number" min="0" step="50000" class="input tabular-nums" />
             </div>
           </div>
-          <div class="flex items-center gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
             <button class="tombol t-utama" :disabled="!lisSiap || menyimpan">{{ menyimpan ? 'Menyimpan…' : 'Buat lisensi' }}</button>
-            <span class="text-[12px] text-tinta-3">Nilai rupiah adalah simulasi.</span>
+            <span class="text-[13px] text-tinta-2">Nilai rupiah adalah simulasi.</span>
           </div>
         </form>
 
         <!-- 3. Catat pemutaran -->
-        <form v-else-if="aksi === 'pemutaran'" class="panel p-5 space-y-4" @submit.prevent="kirimPutar">
+        <form v-else-if="aksi === 'pemutaran'" class="panel !rounded-[28px] p-5 lg:p-7 space-y-5" @submit.prevent="kirimPutar">
           <div class="grid md:grid-cols-2 gap-4">
             <div>
               <label class="label-isian" for="p-pengguna">Tempat usaha</label>
@@ -362,33 +354,33 @@ const kunciKonfirmasi = (jenis, item) =>
               <input id="p-jumlah" v-model="putar.jumlah" type="number" min="1" class="input tabular-nums" />
             </div>
           </div>
-          <div class="flex items-center gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
             <button class="tombol t-utama" :disabled="!putarSiap || menyimpan">{{ menyimpan ? 'Menyimpan…' : 'Catat pemutaran' }}</button>
-            <span class="text-[12px] text-tinta-3">MERGE: kalau sudah ada untuk bulan yang sama, jumlahnya ditambahkan.</span>
+            <span class="text-[13px] text-tinta-2">MERGE: kalau sudah ada untuk bulan yang sama, jumlahnya ditambahkan.</span>
           </div>
         </form>
 
         <!-- 4. Ubah status -->
-        <form v-else-if="aksi === 'status'" class="panel p-5 space-y-4" @submit.prevent="kirimStatus">
+        <form v-else-if="aksi === 'status'" class="panel !rounded-[28px] p-5 lg:p-7 space-y-5" @submit.prevent="kirimStatus">
           <div class="max-w-xl">
             <label class="label-isian" for="s-lisensi">Lisensi</label>
             <PencarianEntitas id="s-lisensi" v-model="ubah.lisensi" jenis="lisensi" placeholder="Nomor lisensi, pemegang, atau judul…" />
           </div>
           <dl v-if="ubah.lisensi" class="grid sm:grid-cols-4 gap-4 text-[13px] border-y border-garis py-3">
             <div>
-              <dt class="label-bagian mb-1">Status kini</dt>
+              <dt class="mb-1 text-[13px] text-tinta-3">Status kini</dt>
               <dd><Lencana v-bind="STATUS_LISENSI[ubah.lisensi.status] ?? { teks: ubah.lisensi.status }" /></dd>
             </div>
             <div>
-              <dt class="label-bagian mb-1">Jenis</dt>
+              <dt class="mb-1 text-[13px] text-tinta-3">Jenis</dt>
               <dd>{{ ubah.lisensi.jenis }}</dd>
             </div>
             <div>
-              <dt class="label-bagian mb-1">Pemegang</dt>
+              <dt class="mb-1 text-[13px] text-tinta-3">Pemegang</dt>
               <dd class="truncate">{{ ubah.lisensi.pemegang ?? '—' }}</dd>
             </div>
             <div>
-              <dt class="label-bagian mb-1">Berlaku</dt>
+              <dt class="mb-1 text-[13px] text-tinta-3">Berlaku</dt>
               <dd class="tabular-nums">{{ fmtTanggal(ubah.lisensi.berlaku_dari) }} – {{ fmtTanggal(ubah.lisensi.berlaku_hingga) }}</dd>
             </div>
             <div class="sm:col-span-4 text-tinta-2">
@@ -403,11 +395,11 @@ const kunciKonfirmasi = (jenis, item) =>
               </button>
             </div>
           </div>
-          <div class="flex items-center gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
             <button class="tombol t-utama" :disabled="!ubah.lisensi || ubah.status === ubah.lisensi?.status || menyimpan">
               {{ menyimpan ? 'Menyimpan…' : 'Simpan status' }}
             </button>
-            <span class="text-[12px] text-tinta-3">Status lisensi memengaruhi deteksi cover tanpa lisensi dan status dana royalti.</span>
+            <span class="text-[13px] text-tinta-2">Status lisensi memengaruhi deteksi cover tanpa lisensi dan status dana royalti.</span>
           </div>
         </form>
 
@@ -424,7 +416,7 @@ const kunciKonfirmasi = (jenis, item) =>
                   { kunci: 'lisensi', judul: 'Lisensi', isi: inputUi.data.value.lisensi },
                   { kunci: 'pemutaran', judul: 'Pemutaran', isi: inputUi.data.value.pemutaran },
                 ].filter((g) => g.isi.length)" :key="grup.kunci">
-                  <div class="px-4 h-9 flex items-center border-b border-garis bg-sorot/50 label-bagian">{{ grup.judul }} · {{ grup.isi.length }}</div>
+                  <div class="px-4 h-9 flex items-center border-b border-garis bg-sorot text-[13px] text-tinta-2">{{ grup.judul }} ({{ grup.isi.length }})</div>
                   <ul class="divide-y divide-garis border-b border-garis">
                     <li v-for="item in grup.isi" :key="kunciKonfirmasi(grup.kunci, item)" class="flex items-center gap-3 px-4 py-2.5 text-[13px]">
                       <div class="min-w-0 flex-1">

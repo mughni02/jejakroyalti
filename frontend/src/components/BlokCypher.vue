@@ -52,9 +52,9 @@ async function salin(i) {
 </script>
 
 <template>
-  <div v-if="daftar.length" class="rounded-md border border-garis bg-panel overflow-hidden">
+  <div v-if="daftar.length" class="rounded-[20px] border border-garis bg-isian overflow-hidden">
     <button
-      class="w-full flex items-center gap-2 h-9 px-3 text-left text-[12.5px] font-semibold text-tinta-2 hover:text-tinta hover:bg-sorot/60 transition-colors"
+      class="w-full flex items-center gap-2 h-11 px-4 text-left text-[13.5px] font-medium text-tinta-2 hover:text-tinta hover:bg-sorot/60 transition-colors"
       :aria-expanded="buka"
       @click="buka = !buka"
     >
@@ -65,7 +65,7 @@ async function salin(i) {
       </span>
     </button>
     <div v-if="buka" class="border-t border-garis divide-y divide-garis">
-      <div v-for="(q, i) in terwarnai" :key="i" class="relative group bg-sorot/30">
+      <div v-for="(q, i) in terwarnai" :key="i" class="relative group">
         <button
           class="absolute right-2 top-2 tombol t-kedua t-kecil opacity-0 group-hover:opacity-100 focus:opacity-100"
           :aria-label="'Salin query ' + (i + 1)"
@@ -75,7 +75,7 @@ async function salin(i) {
           {{ tersalin === i ? 'Tersalin' : 'Salin' }}
         </button>
         <pre
-          class="px-4 py-3 overflow-x-auto text-[12px] leading-[1.65] font-mono text-tinta-2"
+          class="px-5 py-4 overflow-x-auto text-[12px] leading-[1.65] font-mono text-tinta-2"
         ><code v-html="q" /></pre>
       </div>
     </div>

@@ -66,13 +66,13 @@ function tampil(k, b) {
 <template>
   <div class="overflow-auto" :style="tinggiMaks ? { maxHeight: tinggiMaks } : null">
     <table class="w-full text-[13px] border-collapse">
-      <thead class="sticky top-0 z-[1] bg-panel">
+      <thead class="sticky top-0 z-[1] bg-panel/80 backdrop-blur-md">
         <tr>
           <th
             v-for="k in kolom"
             :key="k.kunci"
             scope="col"
-            class="h-9 px-3 first:pl-4 last:pr-4 font-semibold text-[11.5px] text-tinta-3 whitespace-nowrap border-b border-garis-kuat select-none"
+            class="h-11 px-3 first:pl-5 last:pr-5 font-medium text-[12px] text-tinta-2 whitespace-nowrap border-b border-garis select-none"
             :class="[k.kanan ? 'text-right' : 'text-left', k.urut !== false && 'cursor-pointer hover:text-tinta']"
             :style="k.lebar ? { width: k.lebar } : null"
             :aria-sort="urutKunci === k.kunci ? (urutNaik ? 'ascending' : 'descending') : undefined"
@@ -97,14 +97,14 @@ function tampil(k, b) {
           class="border-b border-garis last:border-b-0 transition-colors"
           :class="[
             dapatDipilih && 'cursor-pointer hover:bg-sorot/70',
-            terpilih != null && terpilih === kunci(b, i) && 'bg-sorot',
+            terpilih != null && terpilih === kunci(b, i) && 'bg-aksen-latar',
           ]"
           @click="dapatDipilih && emit('pilih', b)"
         >
           <td
             v-for="k in kolom"
             :key="k.kunci"
-            class="h-9 px-3 py-1.5 first:pl-4 last:pr-4 align-middle"
+            class="h-11 px-3 py-2 first:pl-5 last:pr-5 align-middle"
             :class="[k.kanan && 'text-right tabular-nums', k.mono && 'font-mono text-[12px] text-tinta-2']"
           >
             <slot :name="'sel-' + k.kunci" :baris="b" :nilai="b[k.kunci]">{{ tampil(k, b) }}</slot>

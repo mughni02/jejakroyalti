@@ -1,5 +1,5 @@
 <script setup>
-// Deretan angka ringkas dalam satu panel bersekat (bukan kartu-kartu terpisah).
+// Deretan angka ringkas: angka besar, keterangan kecil di bawahnya, tanpa kotak.
 defineProps({
   item: { type: Array, default: () => [] }, // [{ label, nilai, sub?, nada? }]
 })
@@ -7,16 +7,12 @@ const NADA = { kritis: 'text-kritis-teks', peringatan: 'text-peringatan-teks', b
 </script>
 
 <template>
-  <dl
-    class="panel grid divide-garis [&>div]:border-garis"
-    :style="{ gridTemplateColumns: `repeat(auto-fit, minmax(118px, 1fr))` }"
-  >
-    <div v-for="s in item" :key="s.label" class="px-4 py-3 border-r last:border-r-0 -mr-px">
-      <dt class="text-[12px] text-tinta-3">{{ s.label }}</dt>
-      <dd class="mt-0.5 text-[22px] font-semibold tracking-[-0.02em] leading-tight" :class="NADA[s.nada]">
-        {{ s.nilai }}
-      </dd>
-      <dd v-if="s.sub" class="text-[11.5px] text-tinta-3 mt-0.5 truncate">{{ s.sub }}</dd>
+  <dl class="grid gap-x-6 gap-y-5" :style="{ gridTemplateColumns: `repeat(auto-fit, minmax(104px, 1fr))` }">
+    <div v-for="s in item" :key="s.label" class="flex flex-col-reverse justify-end">
+      <dt class="mt-0.5 text-[13px] text-tinta-2">
+        {{ s.label }}<span v-if="s.sub" class="block text-[12px] text-tinta-3">{{ s.sub }}</span>
+      </dt>
+      <dd class="text-[28px] font-semibold tracking-[-0.02em] leading-tight tabular-nums" :class="NADA[s.nada]">{{ s.nilai }}</dd>
     </div>
   </dl>
 </template>

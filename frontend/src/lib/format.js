@@ -7,7 +7,7 @@ export const TANGGAL_ACUAN = '2026-12-05'
 
 export const fmtAngka = (n) => (n == null || n === '' ? '—' : fmtId.format(n))
 export const fmtRupiah = (n) => (n == null ? '—' : 'Rp' + fmtId.format(Math.round(n)))
-export const fmtUsd = (n) => '$' + Number(n ?? 0).toFixed(4)
+export const fmtUsd = (n) => '$' + Number(n ?? 0).toFixed(4).replace('.', ',')
 export const fmtDesimal = (n, d = 3) =>
   n == null ? '—' : new Intl.NumberFormat('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }).format(n)
 export const fmtPersen = (n) => (n == null ? '—' : Math.round(n * 100) + '%')

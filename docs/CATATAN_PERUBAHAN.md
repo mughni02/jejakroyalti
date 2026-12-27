@@ -4,6 +4,50 @@ Semua perubahan file dicatat di sini (terbaru di atas). Git commit menyusul sesu
 
 ---
 
+## 2026-12-27 · Desain FigCraft diterapkan ke web + node graf bisa diklik untuk pindah halaman
+
+Permintaan pengguna: tetap 5 halaman (bukan one page), pakai desain baru, dan klik node di graf bukti membuka halaman terkait.
+
+**Klik node → pindah halaman** (graf bukti di Tanya Royalti dan graf di Jalur Kolaborasi):
+
+| Node | Halaman yang terbuka |
+|---|---|
+| Lagu | Jelajah Lagu untuk lagu itu |
+| Rekaman | Jelajah Lagu untuk lagunya, baris rekaman itu disorot di tabel |
+| Musisi | Jalur Kolaborasi, kolom "Ke" sudah terisi (`/jalur?ke=<musisi_id>`) |
+| Label | Jalur Kolaborasi, kolom "Dari" sudah terisi (`/jalur?dari=<label_id>`) |
+| LMK, lisensi, tempat usaha, sengketa, dll. | Tidak pindah, hanya menampilkan keterangan node |
+
+Arahkan kursor ke node untuk melihat namanya. Tombol **Kembali ke jawaban** (atau tombol Kembali browser) memulihkan jawaban dan posisi gulir.
+
+**Tampilan:**
+- Panel besar membulat di atas gradasi teal; isi bergulir di dalam panel. Menu jadi rel ikon, nama menu muncul saat kursor di atasnya.
+  Rincian status (Neo4j, GDS, LLM) muncul saat kursor di atas "Neo4j siap".
+- Tanya Royalti: layar awal dengan pohon cover Bengawan Solo dan 3 kartu pertanyaan uji; jawaban di kiri, graf bukti di kanan.
+  Empat contoh pertanyaan lain sekarang ada di tombol **Pertanyaan**.
+- Pilihan model jadi satu tombol di kotak tanya: klik untuk berganti antara model utama dan pembanding.
+- Jalur Kolaborasi: jalur ditulis juga sebagai kalimat ("Cara membaca jalur ini").
+- Analitik: tab baru **Ringkasan** (angka utama, 8 musisi teratas, grafik pemutaran) jadi tab pertama; "Statistik" jadi "Cover dan lisensi".
+- Mode terang dan layar HP dibuatkan turunannya (desain FigCraft hanya versi gelap untuk laptop).
+- Biaya memakai koma desimal ($0,0027).
+
+**File:** baru `lib/tujuan.js`, `components/BolaJejak.vue`, `components/CatatanKaki.vue`; dihapus `components/LogoJejak.vue` (tidak dipakai lagi);
+diubah `App.vue`, `router.js`, `style.css`, kelima halaman, `GrafView.vue`, dan komponen kecil. **Backend tidak diubah.**
+
+**Pengujian** (Edge otomatis ke Neo4j asli; jawaban LLM dipalsukan sehingga tidak memakai kredit): klik lagu, rekaman, musisi, dan LMK;
+tombol kembali; ulangi, reset, dan klik dua kali; ganti tema; 1440x900, 1366x680, dan 390x844. Tidak ada galat di konsol.
+
+## 2026-12-27 · Desain UI baru di FigCraft
+
+Permintaan pengguna: revisi UI mengikuti template referensi (panel gelap membulat, gradasi teal, rel ikon kiri, kotak tanya di tengah),
+disesuaikan dengan proyek ini, di file baru (bukan file ZaitunOrganik).
+- File: `Documents/ArtCraft/Agents/FigCraft/JejakRoyalti/JejakRoyalti-UI.figcraft` (di OneDrive) + 6 PNG 2x di folder yang sama.
+- Halaman **Layar**: Tanya Royalti (awal, jawaban), Jelajah Lagu, Jalur Kolaborasi, Analitik, Kelola Data (1440 x 900).
+- Halaman **Komponen**: 15 ikon, tombol navigasi, rel, bingkai layar, pil, kartu pertanyaan, kotak tanya, node graf (6 jenis),
+  baris data, isian, tombol utama, kepala halaman, angka ringkas; 16 variabel warna (warna node sama dengan mode gelap web).
+- Isi memakai data asli dari API. Logo, bola kaca, dan teks template tidak dipakai; bola diganti pohon cover Bengawan Solo.
+- Kode frontend **tidak diubah**.
+
 ## 2026-12-15 · Perbaikan graf bukti: jawaban berbentuk daftar tidak punya graf
 
 Temuan pengguna: graf node tidak terlihat untuk sebagian jawaban. Penyebab: untuk jawaban berupa daftar entitas tanpa relasi

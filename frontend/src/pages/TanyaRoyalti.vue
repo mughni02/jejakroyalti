@@ -2,12 +2,13 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
-import { ArrowUp, RotateCcw, CornerDownLeft, ListChecks, ChevronDown, X, Network } from 'lucide-vue-next'
+import { ArrowUp, RotateCcw, ListChecks, X, Network, Cpu, ShieldCheck, Music, Store, OctagonAlert } from 'lucide-vue-next'
 import { api } from '../api/klien.js'
 import { kesehatan } from '../lib/muat.js'
 import { fmtUsd, fmtToken } from '../lib/format.js'
 import { PERTANYAAN_UJI, CONTOH_LAIN } from '../lib/pertanyaan.js'
-import KepalaHalaman from '../components/KepalaHalaman.vue'
+import BolaJejak from '../components/BolaJejak.vue'
+import CatatanKaki from '../components/CatatanKaki.vue'
 import BlokCypher from '../components/BlokCypher.vue'
 import TabelHasil from '../components/TabelHasil.vue'
 import GrafView from '../components/GrafView.vue'
@@ -26,6 +27,9 @@ const modelPembanding = computed(() => kesehatan.data?.llm?.model_pembanding ?? 
 const pilihanModel = ref('utama')
 const modelDipakai = computed(() => (pilihanModel.value === 'utama' ? modelUtama.value : modelPembanding.value))
 const pendek = (m) => (m || '').split('/').pop()
+const gantiModel = () => (pilihanModel.value = pilihanModel.value === 'utama' ? 'pembanding' : 'utama')
+
+const IKON_UJI = { Q1: Music, Q2: Store, Q3: OctagonAlert }
 
 const sedangMemuat = computed(() => riwayat.value.some((e) => e.status === 'memuat'))
 const biayaSesi = computed(() => riwayat.value.reduce((a, e) => a + (e.hasil?.biaya?.usd ?? 0), 0))
@@ -45,6 +49,8 @@ function tandaiDisebut(hasil) {
     n.disebut = nama.length >= 3 && teks.includes(nama)
   }
 }
+
+const adaGraf = (e) => !!e.hasil?.elements?.nodes?.length
 
 const document = window.document // dipakai di template untuk lompat ke graf bukti
 const md = (teks) => DOMPurify.sanitize(marked.parse(teks || '', { breaks: false }))
@@ -144,7 +150,7 @@ function resetPertanyaan() {
   tungguKonfirmasi.value = null
   panelBuka.value = false
   aturTinggi()
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  nextTick(() => kotak.value?.focus())
 }
 
 function tombol(ev) {
@@ -159,9 +165,12 @@ function aturTinggi() {
     const el = kotak.value
     if (!el) return
     el.style.height = 'auto'
-    el.style.height = Math.min(el.scrollHeight, 180) + 'px'
+    el.style.height = Math.min(el.scrollHeight, 140) + 'px'
   })
 }
+
+// kotak tanya dipasang ulang saat pindah dari tengah ke bawah → ukur lagi tingginya
+watch(kotak, (el) => el && aturTinggi())
 
 function tabTersedia(e) {
   const h = e.hasil
@@ -191,86 +200,56 @@ const ringkasArg = (a) => {
 </script>
 
 <template>
-  <div class="flex flex-col min-h-[calc(100vh-57px)]">
-    <KepalaHalaman
-      judul="Tanya Royalti"
-      deskripsi="Tulis pertanyaan bisnis dalam bahasa Indonesia. Agen LLM mencari entitas, menyusun Cypher baca-saja, lalu menjawab hanya dari hasil query."
-    >
-      <div class="segmen" role="group" aria-label="Pilih model">
-        <button :aria-pressed="pilihanModel === 'utama'" :title="modelUtama" @click="pilihanModel = 'utama'">
-          {{ pendek(modelUtama) }}
-        </button>
-        <button :aria-pressed="pilihanModel === 'pembanding'" :title="modelPembanding" @click="pilihanModel = 'pembanding'">
-          {{ pendek(modelPembanding) }}
-        </button>
+  <div class="flex-1 min-h-0 flex flex-col">
+    <!-- Isi yang bergulir: pembuka, atau jawaban + graf buktinya -->
+    <div id="gulir" class="gulir" :class="riwayat.length ? 'flex-1 min-h-0 memudar' : 'flex-1 min-h-0'">
+      <!-- Pembuka -->
+      <div v-if="!riwayat.length" class="min-h-full flex flex-col items-center justify-center tepi-halaman lg:!pl-0 lg:!pr-[116px] pt-6 pb-2">
+        <BolaJejak class="w-[clamp(104px,21cqh,196px)] h-auto" />
+        <h1 class="mt-[clamp(16px,3.4cqh,32px)] text-center font-semibold tracking-[-0.025em] leading-[1.22] text-[clamp(27px,min(4.6vw,5.6cqh),42px)]">
+          <span class="block text-tinta-3">Tanya Royalti</span>
+          Lagu mana yang mau ditelusuri?
+        </h1>
+        <p class="mt-3 text-center text-[15px] text-tinta-2 max-w-[40ch] text-balance">
+          Jawaban disusun dari graf Neo4j, lengkap dengan node yang membuktikannya.
+        </p>
+        <div id="tempat-kotak" class="w-full max-w-[760px] mt-[clamp(16px,3.4cqh,32px)]" />
+        <div class="w-full max-w-[760px] mt-4 grid sm:grid-cols-3 gap-3.5">
+          <button v-for="q in PERTANYAAN_UJI" :key="q.kode" class="panel !rounded-[20px] text-left px-5 py-4 hover:bg-sorot transition-colors cursor-pointer" :title="q.teks" @click="kirim(q.teks)">
+            <span class="flex items-center gap-2.5 text-[14.5px] font-semibold">
+              <component :is="IKON_UJI[q.kode]" class="size-[17px] shrink-0" :stroke-width="1.8" />{{ q.judul }}
+            </span>
+            <span class="mt-1.5 block text-[13px] leading-[1.45] text-tinta-2">{{ q.ringkas }}</span>
+          </button>
+        </div>
+        <CatatanKaki class="mt-[clamp(14px,3cqh,32px)]" />
       </div>
-      <div class="h-9 px-3 rounded-md border border-garis bg-panel flex items-center gap-2 text-[12px]">
-        <span class="text-tinta-3">Biaya sesi</span>
-        <span class="font-mono font-semibold">{{ fmtUsd(biayaSesi) }}</span>
-      </div>
-      <button v-if="riwayat.length" class="tombol t-kedua" title="Hapus semua pertanyaan dan mulai dari awal" @click="resetPertanyaan">
-        <RotateCcw class="size-3.5" /> Reset pertanyaan
-      </button>
-    </KepalaHalaman>
 
-    <div class="flex-1 px-6 lg:px-8">
-      <div class="max-w-[920px]">
-        <!-- Keadaan awal -->
-        <section v-if="!riwayat.length" class="pt-2 pb-10">
-          <div class="label-bagian mb-3">Tiga pertanyaan uji</div>
-          <ol class="panel divide-y divide-garis overflow-hidden">
-            <li v-for="q in PERTANYAAN_UJI" :key="q.kode">
-              <button
-                class="w-full text-left grid grid-cols-[44px_minmax(0,1fr)] gap-x-2 px-4 py-4 hover:bg-sorot/60 transition-colors group"
-                @click="kirim(q.teks)"
-              >
-                <span class="font-mono text-[12px] font-semibold text-tinta-3 group-hover:text-tinta pt-0.5">{{ q.kode }}</span>
-                <span>
-                  <span class="block text-[14px] leading-relaxed">{{ q.teks }}</span>
-                  <span class="mt-2 flex flex-wrap gap-1.5">
-                    <span
-                      v-for="o in q.operasi"
-                      :key="o"
-                      class="font-mono text-[10.5px] text-tinta-2 border border-garis rounded px-1.5 py-0.5"
-                      >{{ o }}</span
-                    >
-                  </span>
-                </span>
-              </button>
-            </li>
-          </ol>
+      <!-- Transkrip -->
+      <div v-else ref="daftarEl" class="tepi-halaman">
+        <article
+          v-for="(e, i) in riwayat"
+          :id="'tanya-' + e.id"
+          :key="e.id"
+          class="pt-6 lg:pt-10 pb-8 border-b border-garis last:border-b-0 grid gap-x-12 gap-y-6 items-start"
+          :class="[adaGraf(e) && 'xl:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)]', i === riwayat.length - 1 && 'min-h-[100cqh] content-start']"
+        >
+          <div class="min-w-0" :class="!adaGraf(e) && 'max-w-[860px]'">
+            <p v-if="riwayat.length > 1" class="mb-1.5 text-[12.5px] text-tinta-3">Pertanyaan {{ i + 1 }} dari {{ riwayat.length }}</p>
+            <h2 class="font-semibold tracking-[-0.015em] text-balance" :class="e.pertanyaan.length > 110 ? 'text-[19px] leading-[1.4]' : 'text-[22px] lg:text-[26px] leading-[1.3]'">
+              {{ e.pertanyaan }}
+            </h2>
 
-          <div class="label-bagian mt-8 mb-3">Contoh lain</div>
-          <div class="flex flex-wrap gap-2">
-            <button
-              v-for="c in CONTOH_LAIN"
-              :key="c"
-              class="h-8 px-3 rounded-full border border-garis-kuat bg-panel text-[12.5px] text-tinta-2 hover:text-tinta hover:border-tinta transition-colors"
-              @click="kirim(c)"
-            >
-              {{ c }}
-            </button>
-          </div>
-        </section>
-
-        <!-- Transkrip -->
-        <div ref="daftarEl">
-          <article v-for="(e, i) in riwayat" :id="'tanya-' + e.id" :key="e.id" class="py-6 border-b border-garis last:border-b-0 scroll-mt-4">
-            <div class="grid grid-cols-[36px_minmax(0,1fr)] gap-x-2">
-              <span class="font-mono text-[11px] text-tinta-3 pt-1">#{{ i + 1 }}</span>
-              <h2 class="text-[16px] font-semibold leading-snug tracking-[-0.01em]">{{ e.pertanyaan }}</h2>
-            </div>
-
-            <div class="mt-3 ml-[44px]">
+            <div class="mt-4">
               <!-- memuat -->
               <div v-if="e.status === 'memuat'" class="space-y-3" aria-live="polite">
-                <div class="flex items-center gap-2 text-[12.5px] text-tinta-2">
+                <div class="flex items-center gap-2 text-[13.5px] text-tinta-2">
                   <span class="relative flex size-2">
-                    <span class="absolute inset-0 rounded-full bg-tinta/40 animate-ping" />
-                    <span class="relative size-2 rounded-full bg-tinta" />
+                    <span class="absolute inset-0 rounded-full bg-aksen/50 animate-ping" />
+                    <span class="relative size-2 rounded-full bg-aksen" />
                   </span>
                   Agen sedang mencari entitas dan menjalankan query…
-                  <span class="font-mono text-[11px] text-tinta-3">{{ pendek(e.model) }}</span>
+                  <span class="text-tinta-3">{{ pendek(e.model) }}</span>
                 </div>
                 <div class="kerangka h-3.5 w-[86%]" />
                 <div class="kerangka h-3.5 w-[72%]" />
@@ -278,57 +257,27 @@ const ringkasArg = (a) => {
               </div>
 
               <!-- galat -->
-              <div v-else-if="e.status === 'galat'">
-                <KeadaanMuat :galat="e.galat" @ulang="ulangi(e)" />
-              </div>
+              <KeadaanMuat v-else-if="e.status === 'galat'" :galat="e.galat" @ulang="ulangi(e)" />
 
               <!-- hasil -->
               <template v-else-if="e.hasil">
-                <nav v-if="tabTersedia(e).length > 1" class="flex gap-5 border-b border-garis mb-4 overflow-x-auto" role="tablist">
-                  <button
-                    v-for="t in tabTersedia(e)"
-                    :key="t.kunci"
-                    role="tab"
-                    :aria-selected="e.tab === t.kunci"
-                    class="-mb-px h-9 border-b-2 text-[12.5px] font-semibold whitespace-nowrap transition-colors"
-                    :class="e.tab === t.kunci ? 'border-tinta text-tinta' : 'border-transparent text-tinta-3 hover:text-tinta-2'"
-                    @click="e.tab = t.kunci"
-                  >
-                    {{ t.judul }}
-                    <span v-if="t.n" class="ml-1 font-mono text-[10.5px] font-normal text-tinta-3">{{ t.n }}</span>
+                <nav v-if="tabTersedia(e).length > 1" class="deret-tab mb-5" role="tablist">
+                  <button v-for="t in tabTersedia(e)" :key="t.kunci" role="tab" :aria-selected="e.tab === t.kunci" @click="e.tab = t.kunci">
+                    {{ t.judul }}<template v-if="t.n"> ({{ t.n }})</template>
                   </button>
                 </nav>
 
                 <template v-if="e.tab === 'jawaban'">
                   <button
-                    v-if="e.hasil.elements?.nodes?.length"
+                    v-if="adaGraf(e)"
                     type="button"
-                    class="mb-1 inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-info/40 bg-info-latar text-info-teks text-[12px] font-semibold hover:border-info transition-colors"
+                    class="pil xl:hidden mb-4"
                     @click="document.getElementById('bukti-' + e.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })"
                   >
-                    <Network class="size-3.5" /> Lihat graf bukti · {{ e.hasil.elements.nodes.length }} node
+                    <Network class="size-4" /> Lihat graf bukti, {{ e.hasil.elements.nodes.length }} node
                   </button>
                   <div class="prosa" v-html="md(e.hasil.jawaban)" />
-
-                  <!-- Graf bukti: node & relasi di Neo4j yang mendasari jawaban -->
-                  <section v-if="e.hasil.elements?.nodes?.length" :id="'bukti-' + e.id" class="mt-5 scroll-mt-4" aria-label="Graf bukti">
-                    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2">
-                      <h3 class="text-[13.5px] font-semibold">Bukti di graf Neo4j</h3>
-                      <span class="font-mono text-[11px] text-tinta-3">
-                        {{ e.hasil.elements.nodes.length }} node · {{ e.hasil.elements.edges.length }} relasi
-                      </span>
-                    </div>
-                    <GrafView
-                      :elements="e.hasil.elements"
-                      :tata="e.hasil.elements.nodes.some((n) => n.tanda === 'akar') ? 'pohon' : 'cose'"
-                      :tinggi="e.hasil.elements.nodes.length > 20 ? '520px' : '400px'"
-                    />
-                    <p class="mt-1.5 text-[11.5px] text-tinta-3 leading-relaxed">
-                      {{ KET_BUKTI[e.hasil.bukti?.sumber] ?? KET_BUKTI.query }}
-                      Node bergaris biru muda = disebut di jawaban. Klik node untuk melihat detail.
-                    </p>
-                  </section>
-                  <p v-else-if="e.hasil.langkah?.length" class="mt-4 text-[12px] text-tinta-3">
+                  <p v-if="!adaGraf(e) && e.hasil.langkah?.length" class="mt-4 text-[13px] text-tinta-3">
                     Tidak ada node yang bisa ditampilkan untuk jawaban ini (hasilnya berupa angka atau teks saja).
                   </p>
                 </template>
@@ -340,7 +289,7 @@ const ringkasArg = (a) => {
                     class="grid grid-cols-[28px_minmax(0,1fr)] gap-x-2 pb-4 relative before:absolute before:left-[9px] before:top-6 before:bottom-0 before:w-px before:bg-garis last:before:hidden"
                   >
                     <span
-                      class="size-[19px] rounded-full border text-[10.5px] font-mono grid place-items-center bg-panel"
+                      class="size-[19px] rounded-full border text-[10.5px] font-mono grid place-items-center bg-kertas"
                       :class="l.error ? 'border-kritis text-kritis-teks' : 'border-garis-kuat text-tinta-2'"
                       >{{ l.no }}</span
                     >
@@ -366,51 +315,56 @@ const ringkasArg = (a) => {
                   </div>
                 </div>
 
-                <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-tinta-3">
-                  <span>{{ pendek(e.hasil.model) }}</span>
-                  <span v-if="e.hasil.durasi_detik != null">{{ String(e.hasil.durasi_detik).replace('.', ',') }} dtk</span>
-                  <span>{{ fmtToken(e.hasil.biaya?.token_masuk) }} masuk · {{ fmtToken(e.hasil.biaya?.token_keluar) }} keluar</span>
-                  <span class="text-tinta-2 font-semibold">{{ fmtUsd(e.hasil.biaya?.usd) }}</span>
-                </div>
+                <p class="mt-5 text-[12.5px] text-tinta-3">
+                  {{ pendek(e.hasil.model) }}<template v-if="e.hasil.durasi_detik != null">, {{ String(e.hasil.durasi_detik).replace('.', ',') }} detik</template>,
+                  {{ fmtToken(e.hasil.biaya?.token_masuk) }} token masuk, {{ fmtToken(e.hasil.biaya?.token_keluar) }} token keluar,
+                  <span class="text-tinta-2">{{ fmtUsd(e.hasil.biaya?.usd) }}</span>
+                </p>
               </template>
             </div>
-          </article>
-        </div>
+          </div>
+
+          <!-- Graf bukti: node & relasi di Neo4j yang mendasari jawaban -->
+          <section
+            v-if="adaGraf(e)"
+            :id="'bukti-' + e.id"
+            class="kartu-graf rounded-[28px] overflow-hidden min-w-0 xl:sticky xl:top-10 flex flex-col h-[440px] xl:h-[max(340px,calc(100cqh-72px))] xl:max-h-[640px]"
+            aria-label="Graf bukti"
+          >
+            <div class="flex items-baseline justify-between gap-4 px-6 pt-5">
+              <h3 class="text-[15.5px] font-semibold">Bukti di graf Neo4j</h3>
+              <span class="text-[13px] text-tinta-2 whitespace-nowrap">{{ e.hasil.elements.nodes.length }} node, {{ e.hasil.elements.edges.length }} relasi</span>
+            </div>
+            <div class="flex-1 min-h-0">
+              <GrafView
+                polos
+                :elements="e.hasil.elements"
+                :tata="e.hasil.elements.nodes.some((n) => n.tanda === 'akar') ? 'pohon' : 'cose'"
+                tinggi="100%"
+                kembali="Kembali ke jawaban"
+              />
+            </div>
+            <p class="px-6 pb-5 pt-2 text-[12.5px] text-tinta-2 leading-relaxed">
+              Klik lagu, rekaman, musisi, atau label untuk membuka halamannya.
+              {{ KET_BUKTI[e.hasil.bukti?.sumber] ?? KET_BUKTI.query }}
+            </p>
+          </section>
+        </article>
       </div>
     </div>
 
-    <!-- Kotak tanya -->
-    <div class="sticky bottom-0 z-10 px-6 lg:px-8 pb-5 pt-3 bg-linear-to-t from-kertas via-kertas to-kertas/0">
-      <form class="max-w-[920px] relative" @submit.prevent="kirim()">
+    <!-- Kotak tanya: di tengah saat pembuka, menetap di bawah saat sudah ada jawaban -->
+    <Teleport :key="riwayat.length ? 'bawah' : 'tengah'" defer to="#tempat-kotak" :disabled="!!riwayat.length">
+      <div class="relative w-full" :class="riwayat.length && 'px-4 sm:px-6 pb-4 lg:pb-5 pt-1 max-w-[808px] mx-auto'">
         <!-- Panel preview pertanyaan -->
-        <div class="flex items-center gap-2 mb-2 w-fit bg-kertas rounded-md">
-          <button
-            type="button"
-            class="tombol t-kedua t-kecil"
-            :aria-expanded="panelBuka"
-            @click="panelBuka = !panelBuka"
-          >
-            <ListChecks class="size-3.5" /> Pertanyaan
-            <span v-if="riwayat.length" class="font-mono text-[10.5px] text-tinta-3">{{ riwayat.length }} diajukan</span>
-            <ChevronDown class="size-3.5 transition-transform duration-150" :class="panelBuka ? 'rotate-180' : ''" />
-          </button>
-          <button
-            v-if="riwayat.length"
-            type="button"
-            class="tombol t-hantu t-kecil"
-            @click="resetPertanyaan"
-          >
-            <RotateCcw class="size-3.5" /> Reset
-          </button>
-        </div>
-
         <div
           v-if="panelBuka"
-          class="absolute bottom-full left-0 right-0 mb-2 max-h-[min(60vh,520px)] overflow-auto rounded-lg border border-garis-kuat bg-panel shadow-[0_16px_40px_-16px_rgba(var(--bayangan),0.35)]"
+          class="absolute left-0 right-0 z-30 overflow-auto rounded-[24px] border border-garis bg-panel shadow-[0_24px_60px_-20px_rgba(var(--bayangan),0.6)]"
+          :class="riwayat.length ? 'bottom-full mx-4 sm:mx-6 mb-1 max-h-[min(56vh,520px)]' : 'bottom-full mb-2 max-h-[min(380px,46cqh)]'"
         >
-          <div class="flex items-center justify-between px-4 h-10 border-b border-garis sticky top-0 bg-panel z-[1]">
-            <span class="label-bagian">Preview pertanyaan</span>
-            <button type="button" class="grid place-items-center size-7 rounded hover:bg-sorot text-tinta-3" aria-label="Tutup" @click="panelBuka = false">
+          <div class="flex items-center justify-between px-5 h-12 border-b border-garis sticky top-0 bg-panel z-[1]">
+            <span class="text-[14px] font-semibold">Preview pertanyaan</span>
+            <button type="button" class="grid place-items-center size-7 rounded-md hover:bg-sorot text-tinta-3" aria-label="Tutup" @click="panelBuka = false">
               <X class="size-4" />
             </button>
           </div>
@@ -419,7 +373,7 @@ const ringkasArg = (a) => {
             <div class="px-4 py-1 text-[11.5px] text-tinta-3">Sudah ditanyakan · klik untuk lompat ke jawabannya</div>
             <ul>
               <li v-for="(e, i) in riwayat" :key="e.id" class="group flex items-center gap-2 px-2">
-                <button type="button" class="flex-1 min-w-0 text-left flex items-baseline gap-2 px-2 py-1.5 rounded hover:bg-sorot" @click="lompatKe(e)">
+                <button type="button" class="flex-1 min-w-0 text-left flex items-baseline gap-2 px-2 py-1.5 rounded-md hover:bg-sorot" @click="lompatKe(e)">
                   <span class="font-mono text-[11px] text-tinta-3 w-6 shrink-0">#{{ i + 1 }}</span>
                   <span class="truncate text-[13px]" :title="e.pertanyaan">{{ ringkas(e.pertanyaan, 90) }}</span>
                   <span v-if="e.status === 'memuat'" class="text-[11px] text-tinta-3 shrink-0">memuat…</span>
@@ -446,7 +400,7 @@ const ringkasArg = (a) => {
               <li v-for="c in SEMUA_CONTOH" :key="c.kode + c.teks" class="px-2">
                 <button
                   type="button"
-                  class="w-full text-left flex items-baseline gap-2 px-2 py-1.5 rounded transition-colors"
+                  class="w-full text-left flex items-baseline gap-2 px-2 py-1.5 rounded-md transition-colors"
                   :class="tungguKonfirmasi === c.teks ? 'bg-kritis-latar text-kritis-teks' : 'hover:bg-sorot'"
                   :disabled="sedangMemuat"
                   @click="mulaiDari(c.teks)"
@@ -460,32 +414,44 @@ const ringkasArg = (a) => {
           </div>
         </div>
 
-        <div
-          class="flex items-end gap-2 rounded-lg border border-garis-kuat bg-panel p-2 pl-3.5 shadow-[0_8px_30px_-16px_rgba(var(--bayangan),0.25)] focus-within:border-tinta transition-colors"
-        >
-          <textarea
-            ref="kotak"
-            v-model="masukan"
-            rows="1"
-            class="flex-1 resize-none bg-transparent py-1.5 text-[14px] leading-relaxed placeholder:text-tinta-3 focus:outline-none max-h-[180px]"
-            placeholder="Contoh: Siapa pemegang hak lagu Sephia, dan lewat LMK mana royaltinya disalurkan?"
-            aria-label="Pertanyaan"
-            @keydown="tombol"
-            @input="aturTinggi"
-          />
-          <button
-            type="submit"
-            class="tombol t-utama size-9 px-0 shrink-0"
-            :disabled="!masukan.trim() || sedangMemuat"
-            aria-label="Kirim pertanyaan"
-          >
-            <ArrowUp class="size-4" :stroke-width="2.4" />
-          </button>
-        </div>
-        <div class="mt-1.5 flex items-center gap-1 text-[11px] text-tinta-3">
-          <CornerDownLeft class="size-3" /> kirim · Shift + Enter baris baru · Cypher dari LLM hanya boleh membaca data
-        </div>
-      </form>
-    </div>
+        <form class="kotak-tanya" :class="riwayat.length && 'padat'" @submit.prevent="kirim()">
+          <div class="flex items-center gap-2 px-4 h-10 text-[13px]">
+            <ShieldCheck class="size-4 shrink-0" :stroke-width="1.8" />
+            <span class="truncate">Cypher dari LLM hanya boleh membaca data</span>
+            <span class="ml-auto whitespace-nowrap tabular-nums">Biaya sesi {{ fmtUsd(biayaSesi) }}</span>
+          </div>
+          <div class="dalam">
+            <button type="button" class="pil" :aria-expanded="panelBuka" @click="panelBuka = !panelBuka">
+              <ListChecks class="size-4" /> Pertanyaan<span v-if="riwayat.length" class="text-tinta-2 tabular-nums">{{ riwayat.length }}</span>
+            </button>
+            <button type="button" class="pil max-sm:max-w-[116px]" :aria-label="`Model ${pendek(modelDipakai)}, klik untuk mengganti`" :title="`Model: ${modelDipakai}. Klik untuk memakai ${pendek(pilihanModel === 'utama' ? modelPembanding : modelUtama)}`" @click="gantiModel">
+              <Cpu class="size-4 shrink-0" /> <span class="truncate" :class="riwayat.length && 'max-sm:hidden'">{{ pendek(modelDipakai) }}</span>
+            </button>
+            <button v-if="riwayat.length" type="button" class="pil" title="Hapus semua pertanyaan dan mulai dari awal" aria-label="Reset pertanyaan" @click="resetPertanyaan">
+              <RotateCcw class="size-4" /> <span class="max-sm:hidden">Reset</span>
+            </button>
+            <textarea
+              ref="kotak"
+              v-model="masukan"
+              rows="1"
+              class="resize-none bg-transparent px-1 py-1.5 text-[15px] leading-normal placeholder:text-tinta-3 outline-none max-h-[140px]"
+              :placeholder="riwayat.length ? 'Tanyakan lanjutannya, misalnya: jelaskan langkahnya' : 'Contoh: siapa pencipta lagu Sephia, dan lewat LMK mana royaltinya disalurkan?'"
+              aria-label="Pertanyaan"
+              @keydown="tombol"
+              @input="aturTinggi"
+            />
+            <button type="submit" class="kirim bulat aktif shrink-0 disabled:opacity-45 disabled:pointer-events-none" :disabled="!masukan.trim() || sedangMemuat" aria-label="Kirim pertanyaan">
+              <ArrowUp class="size-[18px]" :stroke-width="2.2" />
+            </button>
+          </div>
+        </form>
+        <CatatanKaki v-if="riwayat.length" ringkas class="mt-2.5 hidden sm:block" />
+      </div>
+    </Teleport>
   </div>
 </template>
+
+<style scoped>
+/* isi yang bergulir memudar halus sebelum menyentuh kotak tanya */
+.memudar { mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
+</style>

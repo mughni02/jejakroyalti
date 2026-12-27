@@ -131,10 +131,10 @@ function tutupNanti() {
 
 <template>
   <div class="relative">
-    <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-tinta-3 pointer-events-none" />
+    <Search class="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-tinta-3 pointer-events-none" />
     <input
       :id="id"
-      class="input pl-8 pr-8"
+      class="input pl-10 pr-10"
       :class="modelValue && 'font-semibold'"
       :value="teks"
       :placeholder="placeholder"
@@ -148,7 +148,7 @@ function tutupNanti() {
     />
     <button
       v-if="teks"
-      class="absolute right-1.5 top-1/2 -translate-y-1/2 grid place-items-center size-6 rounded text-tinta-3 hover:text-tinta hover:bg-sorot"
+      class="absolute right-2.5 top-1/2 -translate-y-1/2 grid place-items-center size-6 rounded text-tinta-3 hover:text-tinta hover:bg-sorot"
       aria-label="Kosongkan"
       @mousedown.prevent
       @click="kosongkan"

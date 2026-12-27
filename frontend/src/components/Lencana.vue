@@ -21,7 +21,7 @@ const g = computed(() => GAYA[props.nada] ?? GAYA.netral)
 
 <template>
   <span
-    class="inline-flex items-center gap-1 h-[22px] px-1.5 rounded-[5px] text-[11.5px] font-semibold whitespace-nowrap align-middle"
+    class="inline-flex items-center gap-1 h-6 px-2 rounded-full text-[11.5px] font-semibold whitespace-nowrap align-middle"
     :class="g.kelas"
   >
     <component :is="g.ikon" v-if="ikon" class="size-3.5 shrink-0" :class="g.warnaIkon" :stroke-width="2.2" />

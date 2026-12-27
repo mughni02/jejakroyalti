@@ -19,13 +19,14 @@ const route = useRoute()
 const router = useRouter()
 
 const TAB = [
+  { kunci: 'ringkasan', judul: 'Ringkasan' },
   { kunci: 'pagerank', judul: 'PageRank' },
   { kunci: 'betweenness', judul: 'Betweenness' },
   { kunci: 'komunitas', judul: 'Komunitas' },
-  { kunci: 'statistik', judul: 'Statistik' },
+  { kunci: 'statistik', judul: 'Cover dan lisensi' },
 ]
-const tab = computed(() => (TAB.some((t) => t.kunci === route.params.tab) ? route.params.tab : 'pagerank'))
-const keTab = (k) => router.replace({ name: 'analitik', params: { tab: k === 'pagerank' ? undefined : k } })
+const tab = computed(() => (TAB.some((t) => t.kunci === route.params.tab) ? route.params.tab : 'ringkasan'))
+const keTab = (k) => router.replace({ name: 'analitik', params: { tab: k === 'ringkasan' ? undefined : k } })
 
 // ---- data per tab (dimuat saat tab dibuka)
 const pagerank = useMuat(() => api.get('/analitik/pagerank', { limit: 25 }))
@@ -42,6 +43,7 @@ const statistik = useMuat(async () => {
 })
 const PEMUAT = { pagerank, betweenness, komunitas, statistik }
 const muatTab = (k, paksa = false) => {
+  if (k === 'ringkasan') return ['statistik', 'pagerank', 'komunitas'].forEach((x) => muatTab(x, paksa && x !== 'statistik'))
   const m = PEMUAT[k]
   if (paksa || (!m.data.value && !m.memuat.value)) m.jalankan()
 }
@@ -83,6 +85,8 @@ const KOMUNITAS_TAMPIL = 12
 const komunitasTampil = computed(() => (komunitas.data.value ?? []).filter((k) => k.jumlah_anggota > 1).slice(0, KOMUNITAS_TAMPIL))
 const komunitasSisa = computed(() => (komunitas.data.value?.length ?? 0) - komunitasTampil.value.length)
 
+const jumlahKomunitas = computed(() => (komunitas.data.value ?? []).filter((k) => k.jumlah_anggota > 1).length)
+
 // ---- statistik
 const s = computed(() => statistik.data.value)
 const stripStatistik = computed(() => {
@@ -92,12 +96,11 @@ const stripStatistik = computed(() => {
   const lisTotal = r.lisensi_per_status.reduce((a, x) => a + x.jumlah, 0)
   const nov = r.putar_per_bulan.find((p) => p.bulan === '2026-11')?.jumlah
   return [
-    { label: 'Lagu', nilai: fmtAngka(r.node.Lagu), sub: `${fmtAngka(r.node.Rekaman)} rekaman` },
-    { label: 'Musisi', nilai: fmtAngka(r.node.Musisi), sub: `${fmtAngka(r.node.Label)} label` },
-    { label: 'Total putar', nilai: fmtAngka(r.total_putar), sub: 'Sep–Nov 2026' },
-    { label: 'Putar November', nilai: fmtAngka(nov), sub: `${fmtAngka(r.node.Pengguna)} tempat usaha` },
-    { label: 'Lisensi aktif', nilai: `${fmtAngka(lisAktif)}/${fmtAngka(lisTotal)}` },
-    { label: 'Sengketa', nilai: fmtAngka(r.node.Sengketa), sub: 'semua fiktif' },
+    { label: 'Kali putar, Sep sampai Nov', nilai: fmtAngka(r.total_putar), sub: `${fmtAngka(nov)} di November` },
+    { label: `Rekaman dari ${fmtAngka(r.node.Lagu)} lagu`, nilai: fmtAngka(r.node.Rekaman), sub: `${fmtAngka(r.node.Label)} label` },
+    { label: 'Musisi', nilai: fmtAngka(r.node.Musisi), sub: jumlahKomunitas.value ? `${jumlahKomunitas.value} komunitas` : undefined },
+    { label: 'Lisensi aktif', nilai: `${fmtAngka(lisAktif)} / ${fmtAngka(lisTotal)}` },
+    { label: 'Sengketa simulasi', nilai: fmtAngka(r.node.Sengketa), sub: 'semua fiktif' },
   ]
 })
 const dataCover = computed(() =>
@@ -133,7 +136,7 @@ const kolomMasalah = [
   <div>
     <KepalaHalaman
       judul="Analitik"
-      deskripsi="Hasil algoritma graf (GDS) pada jaringan kolaborasi musisi, serta statistik pemutaran dan lisensi."
+      deskripsi="Siapa yang paling berpengaruh, dan di mana musiknya paling sering diputar."
     >
       <button class="tombol t-kedua" :disabled="hitungUlang.memuat.value" @click="jalankanHitungUlang">
         <RefreshCw class="size-3.5" :class="hitungUlang.memuat.value && 'animate-spin'" />
@@ -141,7 +144,7 @@ const kolomMasalah = [
       </button>
     </KepalaHalaman>
 
-    <div class="px-6 lg:px-8 pb-10">
+    <div class="tepi-halaman pb-10">
       <div v-if="hitungUlang.data.value || hitungUlang.galat.value" class="mb-5 space-y-2">
         <KeadaanMuat :galat="hitungUlang.galat.value" @ulang="jalankanHitungUlang">
           <div class="flex flex-wrap items-center gap-2 text-[13px]">
@@ -153,23 +156,53 @@ const kolomMasalah = [
         </KeadaanMuat>
       </div>
 
-      <nav class="flex gap-6 border-b border-garis mb-6 overflow-x-auto" role="tablist">
+      <nav class="deret-tab mb-7" role="tablist">
         <button
           v-for="t in TAB"
           :key="t.kunci"
           role="tab"
           :aria-selected="tab === t.kunci"
-          class="-mb-px h-10 border-b-2 text-[13px] font-semibold whitespace-nowrap transition-colors"
-          :class="tab === t.kunci ? 'border-tinta text-tinta' : 'border-transparent text-tinta-3 hover:text-tinta-2'"
           @click="keTab(t.kunci)"
         >
           {{ t.judul }}
         </button>
       </nav>
 
+      <!-- Ringkasan -->
+      <section v-if="tab === 'ringkasan'" class="space-y-8">
+        <KeadaanMuat :memuat="statistik.memuat.value" :galat="statistik.galat.value" :baris="3" @ulang="muatTab('statistik', true)">
+          <StripStat v-if="s" :item="stripStatistik" />
+        </KeadaanMuat>
+        <div class="grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-5 items-stretch">
+          <div class="panel !rounded-[28px] p-6">
+            <h2 class="text-[17px] font-semibold">Musisi paling berpengaruh</h2>
+            <p class="text-[13.5px] text-tinta-2 mb-3">Nilai PageRank di jaringan kolaborasi</p>
+            <KeadaanMuat :memuat="pagerank.memuat.value" :galat="pagerank.galat.value" :baris="8" @ulang="muatTab('pagerank', true)">
+              <ol class="divide-y divide-garis">
+                <li v-for="m in (pagerank.data.value ?? []).slice(0, 8)" :key="m.musisi_id" class="flex items-center justify-between gap-4 py-2">
+                  <span class="min-w-0">
+                    <span class="block text-[14.5px] font-medium truncate">{{ m.nama }}</span>
+                    <span v-if="m.komunitas != null" class="block text-[12.5px] text-tinta-2 truncate">Komunitas {{ m.komunitas }}, {{ m.komunitas_genre }}</span>
+                  </span>
+                  <span class="text-[14px] tabular-nums">{{ fmtDesimal(m.nilai, 3) }}</span>
+                </li>
+              </ol>
+              <button class="tombol t-kedua t-kecil mt-3" @click="keTab('pagerank')">Lihat 25 teratas</button>
+            </KeadaanMuat>
+          </div>
+          <div class="panel !rounded-[28px] p-6 min-w-0">
+            <h2 class="text-[17px] font-semibold">Pemutaran per jenis tempat usaha</h2>
+            <p class="text-[13.5px] text-tinta-2 mb-4">Jumlah putar per bulan, 2026</p>
+            <KeadaanMuat :memuat="statistik.memuat.value" :galat="statistik.galat.value" :baris="8" @ulang="muatTab('statistik', true)">
+              <DiagramKolom v-if="s" :kategori="kategoriTempat" :seri="seriBulan" :nilai="nilaiPutar" :tinggi="400" />
+            </KeadaanMuat>
+          </div>
+        </div>
+      </section>
+
       <!-- PageRank & Betweenness -->
-      <section v-if="tab === 'pagerank' || tab === 'betweenness'">
-        <p class="text-[13px] text-tinta-2 max-w-[80ch] mb-4">{{ PENJELASAN[tab] }}</p>
+      <section v-else-if="tab === 'pagerank' || tab === 'betweenness'">
+        <p class="text-[14.5px] text-tinta-2 max-w-[80ch] mb-5">{{ PENJELASAN[tab] }}</p>
         <KeadaanMuat
           :memuat="dataPeringkat.memuat.value"
           :galat="dataPeringkat.galat.value"
@@ -195,7 +228,7 @@ const kolomMasalah = [
               <template #sel-nilai="{ nilai }">
                 <div class="flex items-center justify-end gap-3">
                   <div class="w-[140px] flex">
-                    <div class="h-2 rounded-r-[4px] bg-info" :style="{ width: Math.max(1, (nilai / maksPeringkat) * 100) + '%' }" />
+                    <div class="h-2 rounded-r-[4px] bg-aksen" :style="{ width: Math.max(1, (nilai / maksPeringkat) * 100) + '%' }" />
                   </div>
                   <span class="w-[72px] text-right tabular-nums">{{ fmtDesimal(nilai, tab === 'betweenness' ? 1 : 3) }}</span>
                 </div>
@@ -208,10 +241,10 @@ const kolomMasalah = [
 
       <!-- Komunitas -->
       <section v-else-if="tab === 'komunitas'">
-        <p class="text-[13px] text-tinta-2 max-w-[80ch] mb-4">{{ PENJELASAN.komunitas }}</p>
+        <p class="text-[14.5px] text-tinta-2 max-w-[80ch] mb-5">{{ PENJELASAN.komunitas }}</p>
         <KeadaanMuat :memuat="komunitas.memuat.value" :galat="komunitas.galat.value" :baris="8" @ulang="muatTab('komunitas', true)">
           <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
-            <article v-for="k in komunitasTampil" :key="k.komunitas" class="panel p-4">
+            <article v-for="k in komunitasTampil" :key="k.komunitas" class="panel p-6">
               <header class="flex items-baseline justify-between gap-3">
                 <div class="min-w-0">
                   <span class="font-mono text-[11.5px] text-tinta-3">K{{ k.komunitas }}</span>
@@ -233,7 +266,7 @@ const kolomMasalah = [
                 </li>
               </ol>
               <p v-if="k.jumlah_anggota > k.anggota.length" class="mt-2 text-[11.5px] text-tinta-3">
-                +{{ k.jumlah_anggota - k.anggota.length }} lainnya · batang = PageRank relatif
+                dan {{ k.jumlah_anggota - k.anggota.length }} lainnya. Panjang batang = PageRank.
               </p>
             </article>
           </div>
@@ -255,12 +288,10 @@ ORDER BY anggota DESC"
       <section v-else-if="tab === 'statistik'">
         <KeadaanMuat :memuat="statistik.memuat.value" :galat="statistik.galat.value" :baris="10" @ulang="muatTab('statistik', true)">
           <div v-if="s" class="space-y-8">
-            <StripStat :item="stripStatistik" />
-
-            <div class="grid xl:grid-cols-2 gap-6">
-              <div class="panel p-4">
-                <h3 class="text-[14px] font-semibold">Lagu dengan cover terbanyak</h3>
-                <p class="text-[12px] text-tinta-3 mb-3">Termasuk cover dari cover · klik untuk membuka pohon turunan</p>
+            <div class="space-y-8">
+              <div class="panel p-6">
+                <h3 class="text-[16px] font-semibold">Lagu dengan cover terbanyak</h3>
+                <p class="text-[13px] text-tinta-2 mb-3">Termasuk cover dari cover. Klik lagu untuk membuka pohonnya.</p>
                 <DiagramBatang
                   :data="dataCover"
                   judul-label="Lagu"
@@ -269,17 +300,10 @@ ORDER BY anggota DESC"
                   @pilih="(d) => router.push({ name: 'lagu', params: { id: d.kunci } })"
                 />
               </div>
-              <div class="panel p-4">
-                <h3 class="text-[14px] font-semibold">Pemutaran per jenis tempat usaha</h3>
-                <p class="text-[12px] text-tinta-3 mb-3">Jumlah putar per bulan, September–November 2026</p>
-                <DiagramKolom :kategori="kategoriTempat" :seri="seriBulan" :nilai="nilaiPutar" />
-              </div>
-            </div>
-
-            <div>
+              <div class="min-w-0">
               <div class="flex items-baseline justify-between gap-4 mb-2.5">
-                <h3 class="text-[15px] font-semibold">Cover & sampling tanpa lisensi aktif</h3>
-                <span class="text-[12px] text-tinta-3">Hanya lagu berpencipta · urut putar November</span>
+                <h3 class="text-[15px] font-semibold">Cover dan sampling tanpa lisensi aktif</h3>
+                <span class="text-[13px] text-tinta-3">Hanya lagu berpencipta, urut dari yang paling sering diputar</span>
               </div>
               <div class="panel overflow-hidden">
                 <TabelHasil :kolom="kolomMasalah" :baris="s.masalah" kunci-baris="rekaman_id" tinggi-maks="460px">
@@ -293,6 +317,8 @@ ORDER BY anggota DESC"
                   </template>
                 </TabelHasil>
               </div>
+            </div>
+
             </div>
 
             <BlokCypher :cypher="s.ringkasan.cypher" judul="Contoh Cypher agregasi" />

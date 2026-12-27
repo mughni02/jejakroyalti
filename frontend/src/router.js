@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 export const MENU = [
-  { nama: 'tanya', jalur: '/', judul: 'Tanya Royalti', ikon: 'MessagesSquare', ket: 'Tanya jawab dengan agen LLM' },
+  { nama: 'tanya', jalur: '/', judul: 'Tanya Royalti', ikon: 'MessageCircle', ket: 'Tanya jawab dengan agen LLM' },
   { nama: 'lagu', jalur: '/lagu', judul: 'Jelajah Lagu', ikon: 'GitFork', ket: 'Pohon turunan & pemegang hak' },
   { nama: 'jalur', jalur: '/jalur', judul: 'Jalur Kolaborasi', ikon: 'Route', ket: 'Jalur kenalan terpendek' },
   { nama: 'analitik', jalur: '/analitik', judul: 'Analitik', ikon: 'ChartColumn', ket: 'GDS & statistik' },
@@ -18,7 +18,17 @@ export const router = createRouter({
     { path: '/kelola', name: 'kelola', component: () => import('./pages/KelolaData.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  // Yang bergulir adalah elemen #gulir di dalam panel, bukan jendela. Tombol Kembali memulihkan posisi terakhir.
+  scrollBehavior(ke, dari, tersimpan) {
+    const el = document.getElementById('gulir')
+    if (el) el.scrollTop = tersimpan ? (posisiGulir.get(ke.fullPath) ?? 0) : 0
+    return false
+  },
+})
+
+const posisiGulir = new Map()
+router.beforeEach((ke, dari) => {
+  posisiGulir.set(dari.fullPath, document.getElementById('gulir')?.scrollTop ?? 0)
 })
 
 router.afterEach((ke) => {

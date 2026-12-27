@@ -18,8 +18,8 @@ const node = computed(() => (props.langkah.length ? [props.langkah[0].dari, ...p
     <template v-for="(n, i) in node" :key="n.id + '-' + i">
       <li class="flex items-center">
         <div
-          class="flex items-center gap-2 h-9 pl-2.5 pr-3 rounded-md border bg-panel"
-          :class="i === 0 || i === node.length - 1 ? 'border-tinta' : 'border-garis-kuat'"
+          class="flex items-center gap-2 h-9 pl-3 pr-3.5 rounded-full border bg-kartu"
+          :class="i === 0 || i === node.length - 1 ? 'border-aksen' : 'border-garis'"
         >
           <span class="size-2.5 rounded-full shrink-0" :style="{ background: gayaLabel(n.label).warna }" />
           <span class="font-semibold max-w-[220px] truncate" :title="n.nama">{{ n.nama }}</span>
