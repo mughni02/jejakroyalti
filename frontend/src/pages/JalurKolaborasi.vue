@@ -4,7 +4,6 @@ import { useRoute } from 'vue-router'
 import { Route as IkonJalur } from 'lucide-vue-next'
 import { api } from '../api/klien.js'
 import { useMuat } from '../lib/muat.js'
-import KepalaHalaman from '../components/KepalaHalaman.vue'
 import PencarianEntitas from '../components/PencarianEntitas.vue'
 import KeadaanMuat from '../components/KeadaanMuat.vue'
 import GrafView from '../components/GrafView.vue'
@@ -80,14 +79,12 @@ const kalimat = (tipe) => KALIMAT[tipe] ?? tipe.toLowerCase().replaceAll('_', ' 
 
 <template>
   <div>
-    <KepalaHalaman judul="Jalur Kolaborasi" deskripsi="Cari perantara tercepat dari label atau musisi ke seorang pencipta." />
-
-    <div class="tepi-halaman pb-10 space-y-5">
+    <div class="tepi-halaman pt-3 pb-8 space-y-5">
       <form class="panel !rounded-[28px] p-5 lg:p-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end" @submit.prevent="telusuri">
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <label class="label-isian !mb-0" for="asal">Dari label atau musisi</label>
-            <div class="segmen !p-0.5 -my-1">
+          <div class="relative">
+            <label class="label-isian" for="asal">Dari label atau musisi</label>
+            <div class="segmen !p-0.5 absolute right-0 -top-1.5">
               <button type="button" :aria-pressed="tipeAsal === 'label'" @click="gantiTipe('label')">Label</button>
               <button type="button" :aria-pressed="tipeAsal === 'musisi'" @click="gantiTipe('musisi')">Musisi</button>
             </div>

@@ -29,3 +29,6 @@ export const CONTOH_LAIN = [
   'Siapa pencipta lagu Sephia dan lewat LMK mana royaltinya disalurkan?',
   'Tempat usaha mana yang paling sering memutar lagu pada Oktober 2026?',
 ]
+
+// Judul pendek untuk daftar dan baris judul: nama pertanyaan uji, atau teksnya sendiri
+export const judulTanya = (teks) => PERTANYAAN_UJI.find((q) => q.teks === teks)?.judul ?? teks

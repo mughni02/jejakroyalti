@@ -6,7 +6,6 @@ import { api } from '../api/klien.js'
 import { useMuat } from '../lib/muat.js'
 import { fmtAngka, fmtDesimal, fmtBulan, kapital, JENIS_TEMPAT, STATUS_LISENSI, JENIS_REKAMAN } from '../lib/format.js'
 import { warnaSeri, gayaLabel } from '../lib/warna.js'
-import KepalaHalaman from '../components/KepalaHalaman.vue'
 import KeadaanMuat from '../components/KeadaanMuat.vue'
 import TabelHasil from '../components/TabelHasil.vue'
 import StripStat from '../components/StripStat.vue'
@@ -134,17 +133,14 @@ const kolomMasalah = [
 
 <template>
   <div>
-    <KepalaHalaman
-      judul="Analitik"
-      deskripsi="Siapa yang paling berpengaruh, dan di mana musiknya paling sering diputar."
-    >
-      <button class="tombol t-kedua" :disabled="hitungUlang.memuat.value" @click="jalankanHitungUlang">
-        <RefreshCw class="size-3.5" :class="hitungUlang.memuat.value && 'animate-spin'" />
+    <Teleport defer to="#aksi-jendela">
+      <button class="pil !h-11 !px-5" :disabled="hitungUlang.memuat.value" @click="jalankanHitungUlang">
+        <RefreshCw class="size-4" :class="hitungUlang.memuat.value && 'animate-spin'" />
         {{ hitungUlang.memuat.value ? 'Menghitung…' : 'Hitung ulang GDS' }}
       </button>
-    </KepalaHalaman>
+    </Teleport>
 
-    <div class="tepi-halaman pb-10">
+    <div class="tepi-halaman pt-3 pb-8">
       <div v-if="hitungUlang.data.value || hitungUlang.galat.value" class="mb-5 space-y-2">
         <KeadaanMuat :galat="hitungUlang.galat.value" @ulang="jalankanHitungUlang">
           <div class="flex flex-wrap items-center gap-2 text-[13px]">
@@ -156,7 +152,7 @@ const kolomMasalah = [
         </KeadaanMuat>
       </div>
 
-      <nav class="deret-tab mb-7" role="tablist">
+      <nav class="deret-tab mb-6" role="tablist">
         <button
           v-for="t in TAB"
           :key="t.kunci"
@@ -228,7 +224,7 @@ const kolomMasalah = [
               <template #sel-nilai="{ nilai }">
                 <div class="flex items-center justify-end gap-3">
                   <div class="w-[140px] flex">
-                    <div class="h-2 rounded-r-[4px] bg-aksen" :style="{ width: Math.max(1, (nilai / maksPeringkat) * 100) + '%' }" />
+                    <div class="h-2 rounded-r-[4px] bg-aksen-garis" :style="{ width: Math.max(1, (nilai / maksPeringkat) * 100) + '%' }" />
                   </div>
                   <span class="w-[72px] text-right tabular-nums">{{ fmtDesimal(nilai, tab === 'betweenness' ? 1 : 3) }}</span>
                 </div>

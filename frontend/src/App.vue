@@ -1,149 +1,139 @@
 <script setup>
-import { computed, nextTick, onMounted, watch } from 'vue'
-import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
-import { MessageCircle, GitFork, Route, ChartColumn, PenLine, Sun, Moon, Monitor, ArrowLeft } from 'lucide-vue-next'
-import { MENU } from './router.js'
-import { kesehatan, periksaKesehatan } from './lib/muat.js'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowReactive, shallowRef, watch } from 'vue'
+import { RouterView, routeLocationKey, START_LOCATION, useRouter } from 'vue-router'
+import { ArrowLeft } from 'lucide-vue-next'
+import latar from './assets/latar.webp'
+import { MENU, jalurAplikasi, siapkanHalaman } from './router.js'
 import { MODE_CONTOH } from './api/klien.js'
-import { tema, temaBerikutnya, NAMA_TEMA, URUTAN_TEMA } from './lib/tema.js'
+import { gerakJendela, TENANG } from './lib/gerak.js'
+import { kabari, tutupKabar } from './lib/kabar.js'
+import { periksaKesehatan } from './lib/muat.js'
+import { masalahStatus } from './lib/status.js'
 import CatatanKaki from './components/CatatanKaki.vue'
+import Dok from './components/Dok.vue'
+import Kabar from './components/Kabar.vue'
+import Kaca from './components/Kaca.vue'
+import KepalaJendela from './components/KepalaJendela.vue'
+import PanelTampilan from './components/PanelTampilan.vue'
 
-const IKON = { MessageCircle, GitFork, Route, ChartColumn, PenLine }
-const IKON_TEMA = { sistem: Monitor, terang: Sun, gelap: Moon }
-const temaLanjut = computed(() => NAMA_TEMA[URUTAN_TEMA[(URUTAN_TEMA.indexOf(tema.pilihan) + 1) % URUTAN_TEMA.length]])
-const route = useRoute()
+/*
+  Keadaan awal: hanya latar dan dok. Setiap aplikasi adalah rute, dan rute itulah yang membuka jendela:
+  / = jendela tertutup, /tanya, /lagu/123, … = jendela terbuka. Jadi tautan, tombol Kembali, dan muat ulang tetap jalan.
+*/
 const router = useRouter()
-const aktif = (m) => route.name === m.nama
+const panggung = ref(null)
+const jendela = ref(null)
+const dok = ref(null)
 
-onMounted(periksaKesehatan)
+// Rute yang digambar di jendela. Saat ditutup, isinya bertahan sampai animasinya selesai.
+const rute = shallowRef(null)
+const terbuka = ref(false)
+const mapan = ref(false) // animasi buka sudah selesai
+const app = computed(() => MENU.find((m) => m.nama === rute.value?.name))
 
-// Di HP menu bisa digeser ke samping: pastikan menu yang aktif selalu terlihat
-watch(
-  () => route.name,
-  () => nextTick(() => document.querySelector('nav [aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' })),
-)
+// Halaman di dalam jendela membaca rute jendela, bukan rute browser yang sudah berpindah ke "/" saat menutup
+const ruteHalaman = {}
+for (const k of Object.keys(START_LOCATION)) Object.defineProperty(ruteHalaman, k, { get: () => (rute.value ?? START_LOCATION)[k], enumerable: true })
+provide(routeLocationKey, shallowReactive(ruteHalaman))
 
-const baris = computed(() => {
-  const d = kesehatan.data
-  if (!kesehatan.dimuat) return [{ nama: 'Backend', nilai: 'memeriksa…', nada: 'netral' }]
-  if (!d) return [{ nama: 'Backend', nilai: 'tidak terhubung', nada: 'kritis', ket: kesehatan.galat }]
-  if (d.mock) {
-    return [
-      { nama: 'Data', nilai: 'CSV data/final', nada: 'info' },
-      { nama: 'Neo4j', nilai: 'tidak dipakai', nada: 'netral' },
-      { nama: 'LLM', nilai: 'jawaban contoh', nada: 'netral' },
-    ]
-  }
-  return [
-    { nama: 'Neo4j', nilai: d.neo4j?.terhubung ? d.neo4j.versi : 'terputus', nada: d.neo4j?.terhubung ? 'baik' : 'kritis' },
-    { nama: 'GDS', nilai: d.neo4j?.gds_versi ?? '—', nada: d.neo4j?.gds_versi ? 'baik' : 'peringatan' },
-    {
-      nama: 'LLM',
-      nilai: d.llm?.siap ? (d.llm.model_utama || '').split('/').pop() : 'API key kosong',
-      nada: d.llm?.siap ? 'baik' : 'peringatan',
-    },
-  ]
-})
+let gerak = null
+async function mainkan(arah, nama) {
+  if (TENANG.matches) return true
+  if (!gerak) gerak = gerakJendela(jendela.value.el, panggung.value.querySelector('.rel'), dok.value.tempat(nama))
+  const ini = gerak
+  if (!(await ini.mainkan(arah)) || gerak !== ini) return false
+  gerak = null
+  ini.batal()
+  return true
+}
 
-// Satu kalimat untuk rel kiri; rinciannya muncul saat kursor di atasnya
-const status = computed(() => {
-  const b = baris.value
-  const masalah = b.find((x) => x.nada === 'kritis') ?? b.find((x) => x.nada === 'peringatan')
-  if (!kesehatan.dimuat) return { teks: 'Memeriksa…', nada: 'netral' }
-  if (MODE_CONTOH) return { teks: 'Data contoh', nada: 'info' }
-  if (!masalah) return { teks: 'Neo4j siap', nada: 'baik' }
-  return { teks: `${masalah.nama} ${masalah.nada === 'kritis' ? 'terputus' : 'belum siap'}`, nada: masalah.nada }
-})
+async function buka(ke) {
+  const pindah = terbuka.value
+  rute.value = ke
+  terbuka.value = true
+  panelTampilan.value = false
+  await nextTick()
+  if (pindah) return
+  tutupKabar()
+  jendela.value.segarkan()
+  panggung.value.querySelector('[data-fokus]')?.focus({ preventScroll: true })
+  if (await mainkan(1, ke.name)) mapan.value = true
+}
 
-const WARNA_TITIK = { baik: 'bg-baik', kritis: 'bg-kritis', peringatan: 'bg-peringatan', info: 'bg-info', netral: 'bg-tinta-3' }
+async function tutup() {
+  if (!terbuka.value) return
+  const nama = rute.value.name
+  if (panggung.value.contains(document.activeElement)) dok.value.fokus(nama)
+  terbuka.value = mapan.value = false
+  if (await mainkan(-1, nama)) rute.value = null
+}
+
+watch(router.currentRoute, (ke) => (ke.name === 'awal' ? tutup() : ke.name && buka(ke)))
+
+// Klik ikon di dok: buka, pindah, atau tutup kalau jendelanya memang sedang terbuka
+const klikDok = (m) => router.push(terbuka.value && rute.value?.name === m.nama ? '/' : jalurAplikasi(m))
+
+const panelTampilan = ref(false)
+function klikLuar(ev) {
+  if (panelTampilan.value && !ev.target.closest('.panel-tampilan, [data-app="tampilan"]')) panelTampilan.value = false
+}
+function tombol(ev) {
+  if (ev.key !== 'Escape' || ev.defaultPrevented) return
+  if (terbuka.value) router.push('/')
+}
+// Panel tampilan berada paling atas, jadi Esc menutupnya lebih dulu sebelum isi jendela ikut membaca tombolnya
+function tombolPanel(ev) {
+  if (ev.key !== 'Escape' || !panelTampilan.value) return
+  ev.preventDefault()
+  panelTampilan.value = false
+}
 
 // Halaman ini dibuka dengan mengeklik node di graf → sediakan jalan kembali ke tempat asalnya
-const dariGraf = computed(() => (route.fullPath, window.history.state?.dariGraf ?? null))
+const dariGraf = computed(() => (rute.value, window.history.state?.dariGraf ?? null))
+
+watch(masalahStatus, (m) => m && kabari(m, 9000))
+onMounted(() => {
+  periksaKesehatan()
+  addEventListener('pointerdown', klikLuar)
+  addEventListener('keydown', tombol)
+  addEventListener('keydown', tombolPanel, true)
+  ;(window.requestIdleCallback ?? setTimeout)(siapkanHalaman)
+})
+onBeforeUnmount(() => {
+  removeEventListener('pointerdown', klikLuar)
+  removeEventListener('keydown', tombol)
+  removeEventListener('keydown', tombolPanel, true)
+})
 </script>
 
 <template>
-  <div class="margin-bingkai h-dvh">
-    <div class="bingkai h-full flex flex-col lg:flex-row min-h-0">
-      <!-- Rel menu: bulat berikon di laptop, pil berlabel di layar sempit -->
-      <aside
-        class="relative z-30 shrink-0 lg:w-[116px] flex flex-col lg:items-center gap-3 lg:gap-0 px-4 lg:px-0 pt-4 lg:pt-10 pb-3 lg:pb-8 border-b lg:border-b-0 border-garis"
-      >
-        <div class="flex items-center lg:block">
-          <RouterLink to="/" class="text-[14px] font-bold tracking-[-0.01em]">JejakRoyalti</RouterLink>
-          <span class="lg:hidden ml-auto mr-3 inline-flex items-center gap-1.5 text-[12px] text-tinta-2">
-            <span class="size-[7px] rounded-full" :class="WARNA_TITIK[status.nada]" />{{ status.teks }}
-          </span>
-          <button class="lg:hidden bulat !size-9" :aria-label="`Tema: ${NAMA_TEMA[tema.pilihan]}. Ganti ke ${temaLanjut}`" @click="temaBerikutnya">
-            <component :is="IKON_TEMA[tema.pilihan]" class="size-4" :stroke-width="1.8" />
-          </button>
-        </div>
-        <div class="hidden lg:block w-11 h-px bg-garis my-3.5" />
+  <div class="latar" :class="terbuka && 'mundur'"><img :src="latar" alt="" /></div>
 
-        <nav class="flex lg:flex-col gap-2 lg:gap-3 max-lg:overflow-x-auto max-lg:-mx-4 max-lg:px-4 [scrollbar-width:none]" aria-label="Menu utama">
-          <div v-for="m in MENU" :key="m.nama" class="punya-petunjuk relative shrink-0">
-            <RouterLink
-              :to="m.jalur"
-              class="bulat max-lg:!flex max-lg:!w-auto max-lg:!h-9 max-lg:items-center max-lg:gap-2 max-lg:px-3.5"
-              :class="aktif(m) && 'aktif'"
-              :aria-label="m.judul"
-              :aria-current="aktif(m) ? 'page' : undefined"
-            >
-              <component :is="IKON[m.ikon]" class="size-[18px] max-lg:size-4" :stroke-width="1.8" />
-              <span class="lg:hidden text-[13px] font-medium whitespace-nowrap">{{ m.judul }}</span>
-            </RouterLink>
-            <div class="petunjuk max-lg:hidden" role="presentation">
-              <div class="font-semibold">{{ m.judul }}</div>
-              <div class="text-tinta-2">{{ m.ket }}</div>
-            </div>
-          </div>
-        </nav>
-
-        <div class="hidden lg:flex flex-col items-center gap-4 mt-auto">
-          <div class="punya-petunjuk relative">
-            <button class="bulat" :aria-label="`Tema: ${NAMA_TEMA[tema.pilihan]}. Ganti ke ${temaLanjut}`" @click="temaBerikutnya">
-              <component :is="IKON_TEMA[tema.pilihan]" class="size-[18px]" :stroke-width="1.8" />
-            </button>
-            <div class="petunjuk" role="presentation">
-              <div class="font-semibold">Tema: {{ NAMA_TEMA[tema.pilihan] }}</div>
-              <div class="text-tinta-2">Klik untuk {{ temaLanjut.toLowerCase() }}</div>
-            </div>
-          </div>
-          <div class="punya-petunjuk relative">
-            <button type="button" class="flex items-center gap-1.5 text-[12px] text-tinta-2 cursor-default" aria-label="Status sistem">
-              <span class="size-[7px] rounded-full" :class="WARNA_TITIK[status.nada]" />{{ status.teks }}
-            </button>
-            <dl class="petunjuk !top-auto !bottom-0 !translate-y-0 space-y-1">
-              <div v-for="b in baris" :key="b.nama" class="flex items-center gap-2">
-                <span class="size-1.5 rounded-full shrink-0" :class="WARNA_TITIK[b.nada]" />
-                <dt class="w-14 text-tinta-2">{{ b.nama }}</dt>
-                <dd class="truncate">{{ b.ket || b.nilai }}</dd>
-              </div>
-              <div class="pt-1 text-tinta-3">Tanggal acuan 5 Des 2026, pemutaran Sep–Nov 2026</div>
-            </dl>
-          </div>
-        </div>
-      </aside>
-
-      <!-- Isi halaman. Tanya Royalti mengatur gulirannya sendiri karena kotak tanya menetap di bawah. -->
-      <main class="flex-1 min-w-0 min-h-0 flex flex-col">
-        <div v-if="MODE_CONTOH" class="tepi-halaman pt-3 text-[12.5px] text-info-teks">
-          <span class="font-semibold">Mode contoh.</span>
-          Data dari CSV <code class="font-mono text-[11.5px]">data/final</code>, GDS dihitung di browser, jawaban LLM contoh tetap.
-        </div>
-        <div v-if="dariGraf" class="tepi-halaman pt-4">
-          <button class="pil" @click="router.back()"><ArrowLeft class="size-4" /> {{ dariGraf }}</button>
-        </div>
-
-        <RouterView v-slot="{ Component }">
-          <component :is="Component" v-if="route.name === 'tanya'" />
-          <div v-else-if="route.name" id="gulir" class="gulir flex-1 min-h-0">
-            <div class="min-h-full flex flex-col">
-              <div class="flex-1"><component :is="Component" /></div>
-              <CatatanKaki class="tepi-halaman pb-7 pt-2" />
+  <main ref="panggung" class="panggung" :class="{ terbuka, mapan }" :inert="!terbuka">
+    <Kaca ref="jendela" tag="section" class="jendela" :class="app?.nama === 'tanya' && 'dengan-rel'" role="dialog" :aria-label="app?.judul" :tebal="20" :kuat="100">
+      <template #lapis><i class="k k-lidah" aria-hidden="true" /></template>
+      <div class="isi-jendela">
+        <RouterView v-if="rute" v-slot="{ Component }" :route="rute">
+          <component :is="Component" v-if="app?.nama === 'tanya'" class="ganti" />
+          <div v-else-if="app" :key="app.nama" class="ganti h-full flex flex-col">
+            <KepalaJendela :judul="app.judul" :ket="app.ket">
+              <template #gambar><img :src="app.ikon" alt="" class="size-11 rounded-[24%]" /></template>
+              <span v-if="MODE_CONTOH" class="text-[13px] font-semibold text-info-teks">Data contoh</span>
+              <button v-if="dariGraf" type="button" class="pil" @click="router.back()"><ArrowLeft class="size-4" /> {{ dariGraf }}</button>
+              <div id="aksi-jendela" class="contents" />
+            </KepalaJendela>
+            <div id="gulir" class="gulir flex-1 min-h-0">
+              <component :is="Component" />
+              <CatatanKaki class="tepi-halaman pt-2 pb-14" />
             </div>
           </div>
         </RouterView>
-      </main>
-    </div>
-  </div>
+      </div>
+    </Kaca>
+    <div id="samping" />
+  </main>
+
+  <PanelTampilan :tampil="panelTampilan" />
+  <Kabar :class="terbuka && 'di-atas'" />
+  <Dok ref="dok" :terbuka="terbuka ? app?.nama : null" :panel-tampilan="panelTampilan" @buka="klikDok" @tampilan="panelTampilan = !panelTampilan" />
 </template>

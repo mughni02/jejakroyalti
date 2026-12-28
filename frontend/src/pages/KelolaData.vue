@@ -4,7 +4,6 @@ import { X, Trash2 } from 'lucide-vue-next'
 import { api } from '../api/klien.js'
 import { useMuat } from '../lib/muat.js'
 import { fmtBulan, fmtRupiah, fmtTanggal, JENIS_REKAMAN, STATUS_LISENSI, BULAN_ACUAN } from '../lib/format.js'
-import KepalaHalaman from '../components/KepalaHalaman.vue'
 import PencarianEntitas from '../components/PencarianEntitas.vue'
 import BlokCypher from '../components/BlokCypher.vue'
 import Lencana from '../components/Lencana.vue'
@@ -15,7 +14,7 @@ const AKSI = [
   { kunci: 'lisensi', judul: 'Tambah lisensi', operasi: 'CREATE', ket: 'Lisensi pengumuman, cover, atau sampling' },
   { kunci: 'pemutaran', judul: 'Catat pemutaran', operasi: 'MERGE', ket: 'Tambah jumlah putar tempat usaha per bulan' },
   { kunci: 'status', judul: 'Ubah status lisensi', operasi: 'SET', ket: 'Aktif, kedaluwarsa, atau dicabut' },
-  { kunci: 'hapus', judul: 'Hapus data input UI', operasi: 'DELETE', ket: 'Hanya data yang dibuat dari halaman ini' },
+  { kunci: 'hapus', judul: 'Hapus data input UI', operasi: 'DELETE', ket: 'Hanya data yang dibuat dari halaman ini yang bisa dihapus' },
 ]
 const aksi = ref('cover')
 
@@ -180,12 +179,7 @@ const kunciKonfirmasi = (jenis, item) =>
 
 <template>
   <div>
-    <KepalaHalaman
-      judul="Kelola Data"
-      deskripsi="Tambah dan ubah data lewat form. LLM tidak pernah menulis ke database, dan hanya data dari halaman ini yang bisa dihapus."
-    />
-
-    <div class="tepi-halaman pb-10 grid lg:grid-cols-[minmax(260px,340px)_minmax(0,1fr)] gap-6 items-start">
+    <div class="tepi-halaman pt-3 pb-8 grid lg:grid-cols-[minmax(260px,340px)_minmax(0,1fr)] gap-6 items-start">
       <!-- Daftar aksi -->
       <nav class="panel !rounded-[28px] p-3 lg:sticky lg:top-6 space-y-0.5" aria-label="Pilih operasi">
         <button v-for="a in AKSI" :key="a.kunci" class="baris-pilih flex items-center gap-3" :aria-current="aksi === a.kunci" @click="aksi = a.kunci">
@@ -366,7 +360,7 @@ const kunciKonfirmasi = (jenis, item) =>
             <label class="label-isian" for="s-lisensi">Lisensi</label>
             <PencarianEntitas id="s-lisensi" v-model="ubah.lisensi" jenis="lisensi" placeholder="Nomor lisensi, pemegang, atau judul…" />
           </div>
-          <dl v-if="ubah.lisensi" class="grid sm:grid-cols-4 gap-4 text-[13px] border-y border-garis py-3">
+          <dl v-if="ubah.lisensi" class="grid sm:grid-cols-4 gap-4 text-[13px] bg-kartu rounded-[18px] px-5 py-4">
             <div>
               <dt class="mb-1 text-[13px] text-tinta-3">Status kini</dt>
               <dd><Lencana v-bind="STATUS_LISENSI[ubah.lisensi.status] ?? { teks: ubah.lisensi.status }" /></dd>

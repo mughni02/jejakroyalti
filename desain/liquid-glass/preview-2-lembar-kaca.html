@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id" data-tema="terang">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JejakRoyalti, preview 2: Lembar kaca</title>
+<link rel="stylesheet" href="bersama/dasar.css">
+<style>
+/* Tidak ada jendela. Setiap bagian adalah lempeng kaca bening terpisah yang lepas dari dok seperti tetes air. */
+[data-tema='terang'] { --isi: rgb(253 251 246 / .6); --isi-saring: blur(22px) saturate(118%) brightness(1.08); --sapuan: radial-gradient(58% 34% at 50% 23%, rgb(250 246 236 / .56), rgb(250 246 236 / .2)); }
+.kapsul .k-isi { background: color-mix(in srgb, var(--isi), rgb(253 251 246) 32%); } [data-tema='gelap'] .kapsul .k-isi { background: var(--isi); }
+.terbuka[data-tema='terang'] #latar img { filter: brightness(1.04) saturate(.95) blur(8px); }
+.terbuka[data-tema='gelap'] #latar img { filter: brightness(.7) saturate(1) blur(8px); }
+#panggung { --lebar: min(1280px, 100vw - 96px); --bawah: 124px; }
+
+.kapsul { position: absolute; left: 50%; translate: -50% 0; bottom: var(--bawah); width: min(780px, 100vw - 32px); border-radius: 36px; z-index: 6; }
+.kapsul .muatan { padding: 11px 13px 13px; } .kapsul .aturan { padding: 0 9px 8px; }
+.kapsul textarea { padding-left: 6px; }
+.panel-tanya { left: 50%; margin-left: calc(min(780px, 100vw - 32px) / -2); width: min(780px, 100vw - 32px); bottom: calc(var(--bawah) + 112px); }
+
+/* Pembuka: tiga pertanyaan uji sebagai tiga lempeng, masing-masing berisi bentuk graf jawabannya */
+.pembuka { position: absolute; left: 50%; translate: -50% 0; top: max(40px, 9vh); bottom: calc(var(--bawah) + 120px); width: min(1080px, 100vw - 64px); display: flex; flex-direction: column; justify-content: center; gap: 34px; }
+.pembuka h1 { font-size: clamp(30px, 3.7vw, 52px); line-height: 1.1; font-weight: 700; letter-spacing: -.035em; text-align: center; text-wrap: balance; }
+[data-tema='terang'] .pembuka h1 { text-shadow: 0 0 34px rgb(255 252 244 / .9), 0 0 10px rgb(255 252 244 / .5); }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.lempeng { border-radius: 38px; text-align: left; transition: translate .4s var(--lentur); } .lempeng:hover { translate: 0 -7px; }
+.lempeng .muatan { display: block; padding: 20px 24px 24px; }
+.lempeng .mini { display: block; width: 100%; height: auto; margin-bottom: 14px; }
+.lempeng b { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.015em; } .lempeng small { display: block; margin-top: 5px; font-size: 14.5px; line-height: 1.45; color: var(--tinta-2); text-wrap: balance; }
+
+/* Setelah bertanya */
+.atas { position: absolute; left: 50%; translate: -50% 0; top: 24px; width: var(--lebar); display: flex; gap: 12px; align-items: center; }
+.keping { border-radius: 99px; } .keping .muatan { display: flex; align-items: center; gap: 9px; height: 48px; padding: 0 20px 0 8px; font-size: 14px; font-weight: 650; }
+.keping .mini { width: 38px; height: 38px; border-radius: 50%; background: #211a14; color: #fff; }
+.keping[aria-current='false'] .k-isi { background: rgb(253 251 246 / .36); } .keping[aria-current='true'] .k-isi { background: rgb(255 253 247 / .94); } [data-tema='gelap'] .keping[aria-current='false'] .k-isi { background: var(--isi); } [data-tema='gelap'] .keping[aria-current='true'] .k-isi { background: rgb(122 101 80 / .86); }
+.keluar { position: absolute; z-index: 5; top: 24px; right: calc(50vw - var(--lebar) / 2); width: 48px; height: 48px; }
+.dua { position: absolute; left: 50%; translate: -50% 0; top: 88px; bottom: calc(var(--bawah) + 120px); width: var(--lebar); display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 18px; }
+.lembar { border-radius: 40px; min-height: 0; min-width: 0; } .lembar > .muatan { height: 100%; display: flex; flex-direction: column; min-height: 0; border-radius: inherit; overflow: hidden; }
+.jawab .tab { margin: 16px 16px 0; } .jawab .gulir { flex: 1; min-height: 0; padding: 18px 28px 26px; mask-image: linear-gradient(transparent, #000 14px calc(100% - 24px), transparent); }
+.jawab .inti { font-size: 23px; line-height: 1.28; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; } .jawab .soal { font-size: 14px; color: var(--tinta-2); margin-bottom: 14px; }
+.jawab section { margin-top: 20px; } .jawab .meta { margin-top: 20px; }
+.bukti header { display: flex; align-items: baseline; gap: 12px; padding: 22px 28px 0; } .bukti header b { font-size: 17px; font-weight: 700; letter-spacing: -.01em; } .bukti header span { font-size: 13.5px; color: var(--tinta-2); }
+.bukti .graf { flex: 1; min-height: 0; } .bukti .legenda { padding: 0 28px 22px; }
+.sendiri { grid-template-columns: minmax(0, 620px); justify-content: center; align-content: end; } .sendiri .bukti { display: none; }
+
+@media (max-width: 900px) {
+  #panggung { --bawah: 92px; --lebar: calc(100vw - 24px); }
+  .kapsul .lbl { display: none; } .kapsul .pil { padding: 0 11px; } .pembuka { overflow-y: auto; justify-content: flex-start; gap: 20px; top: 22px; width: calc(100vw - 24px); } .pembuka h1 { padding: 0 56px 0 8px; text-align: left; } .trio { grid-template-columns: 1fr; gap: 12px; }
+  .lempeng .muatan { display: grid; grid-template-columns: 92px 1fr; column-gap: 14px; align-items: center; padding: 14px 18px 14px 12px; } .lempeng .mini { grid-row: 1 / 3; margin: 0; } .lempeng b { align-self: end; font-size: 16.5px; } .lempeng small { align-self: start; font-size: 13.5px; margin-top: 2px; } .lempeng { border-radius: 28px; }
+  .atas, .keluar { top: 12px; } .atas { gap: 8px; } .keping .muatan { padding: 0 5px; height: 48px; } .keping span { display: none; }
+  .dua { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 38%); top: 72px; gap: 10px; } .lembar { border-radius: 28px; } .jawab .tab { margin: 10px 10px 0; } .tab button { padding: 0 6px; font-size: 12.5px; } .jawab .gulir { padding: 14px 18px 20px; } .bukti header { padding: 14px 18px 0; } .bukti .legenda { padding: 0 18px 14px; font-size: 11.5px; gap: 3px 10px; }
+}
+</style>
+</head>
+<body>
+<script src="bersama/data.js"></script><script src="bersama/simbol.js"></script><script src="bersama/kaca.js"></script><script src="bersama/aplikasi.js"></script>
+<script>
+const { $, $$, esc, simbol, isi, grafMini, Graf, lapis, pegas, diam } = JR
+let graf = null, grafUntuk = null, ikonAkhir = null
+const hp = () => innerWidth <= 900
+
+// Lempeng masuk dari sebuah titik dengan pegas (dipakai di luar animasi buka/tutup)
+function masuk(el, dari, delay = 0, p = pegas(170, 19)) {
+  if (diam) return
+  const r = el.getBoundingClientRect(), dx = dari.x - r.left - r.width / 2, dy = dari.y - r.top - r.height / 2
+  el.animate([{ transform: `translate(${dx}px,${dy}px) scale(.12)` }, { transform: 'none' }], { delay, fill: 'backwards', ...p })
+  lapis(el).forEach((x) => x.animate([{ opacity: 0 }, { opacity: 1 }], { delay, duration: 200, fill: 'backwards' }))
+}
+const tengah = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } }
+
+JR.mulai({
+  tema: 'terang',
+  panggung: `
+    <div class="pembuka"><h1>Lagu mana yang mau ditelusuri?</h1><div class="trio">${JR.DATA.map((d) => `<button class="lempeng kaca" data-aksi="tanya" data-nilai="${d.kode}" data-tebal="26" data-kuat="140"><span class="muatan">${grafMini(d, 260, 138, 4.8)}<b>${d.judul}</b><small>${d.ringkas}</small></span></button>`).join('')}</div></div>
+    <div class="atas" hidden>${JR.DATA.map((d) => `<button class="keping kaca" data-aksi="tanya" data-nilai="${d.kode}" aria-label="${d.judul}" data-tebal="14" data-kuat="70"><span class="muatan">${grafMini(d, 38, 38, 2)}<span>${d.judul}</span></span></button>`).join('')}</div>
+    <div class="dua" hidden>
+      <section class="lembar jawab kaca" aria-label="Jawaban" data-tebal="24" data-kuat="130"><div class="muatan"></div></section>
+      <section class="lembar bukti kaca" aria-label="Graf bukti" data-tebal="24" data-kuat="130"><div class="muatan"><header></header><div class="g"></div><div class="kaki"></div></div></section>
+    </div>
+    <button class="bulat keluar" data-aksi="tutup" aria-label="Tutup chatbot" title="Tutup">${simbol('tutup')}</button>
+    ${JR.panelTanya()}
+    <div class="kapsul kaca" data-tebal="26" data-kuat="130"><div class="muatan"><div class="tempat-aturan"></div>${JR.penulis()}</div></div>`,
+  gambar(S, sebab) {
+    JR.hitung(); $('.tempat-aturan').innerHTML = JR.aturan()
+    const e = S.aktif, d = e?.item, [pembuka, atas, dua] = [$('.pembuka'), $('.atas'), $('.dua')]
+    const tadinya = pembuka.hidden, asal = !tadinya && d ? tengah($(`.lempeng[data-nilai="${d.kode}"]`)) : null
+    pembuka.hidden = !!e; atas.hidden = dua.hidden = !e
+    if (!e) { graf?.buang(); graf = grafUntuk = null; if (sebab === 'reset' && tadinya) $$('.lempeng').forEach((l, i) => masuk(l, tengah($('.kapsul')), i * 60)); return }
+    dua.classList.toggle('sendiri', !d)
+    $$('.keping').forEach((k) => k.setAttribute('aria-current', d?.kode === k.dataset.nilai))
+
+    const j = $('.jawab > .muatan'), lama = $('.gulir', j)?.scrollTop
+    j.innerHTML = e.status === 'memuat' ? `<div class="gulir"><p class="soal">${esc(e.teks)}</p>${isi.memuat(e)}</div>`
+      : !d ? `<div class="gulir"><p class="soal">${esc(e.teks)}</p><p>${isi.tanpa()}</p></div>`
+      : `${JR.tab(e)}<div class="gulir">${e.tampil === 'jawaban' ? `<p class="soal">${esc(e.teks)}</p><p class="inti">${esc(d.singkat)}</p>${isi.jawaban(d)}<p class="meta">${isi.meta(d)}</p>` : isi[e.tampil](d)}</div>`
+    if (sebab === 'tema') $('.gulir', j).scrollTop = lama
+
+    if (d && (grafUntuk !== e || sebab === 'selesai')) {
+      graf?.buang(); graf = null
+      const b = $('.bukti'), siap = e.status === 'selesai'
+      $('header', b).innerHTML = `<b>Bukti di graf Neo4j</b><span>${siap ? JR.jumlah(d) : 'Menunggu hasil query'}</span>`
+      $('.kaki', b).innerHTML = siap ? JR.legenda(d) : ''
+      const g = $('.g', b); g.classList.add('graf'); g.innerHTML = siap ? '' : '<div class="tunggu"><i class="putar"></i></div>'
+      if (siap) { graf = new Graf(g, d, hp() ? { tepi: [24, 50, 34, 50], ukuran: [16, 28] } : { tepi: [44, 88, 58, 88], ukuran: [26, 46] }); grafUntuk = e; if (sebab === 'selesai') { const c = tengah(g); graf.sebar(c.x, c.y, 16) } }
+    }
+    if (asal && sebab === 'tanya') { masuk($('.jawab'), asal); if (d) masuk($('.bukti'), asal, 70); $$('.keping').forEach((k, i) => masuk(k, tengah($('.kapsul')), 90 + i * 45)) }
+  },
+  gerak(U, ikon) {
+    // Kapsul lepas dari ikon sebagai tetes bundar, naik, lalu memanjang. Lempeng lain menyusul.
+    const k = $('.kapsul'), r = k.getBoundingClientRect(), R = 32
+    const sisi = `inset(${r.height / 2 - R}px ${r.width / 2 - R}px round ${R}px)`
+    U.tambah(k, [{ transform: `translate(${ikon.x - r.left - r.width / 2}px,${ikon.y - r.top - r.height / 2}px) scale(.8)` }, { transform: 'none' }], { ...pegas(210, 22) })
+    U.tambah(lapis(k), [{ clipPath: sisi, offset: 0 }, { clipPath: sisi, offset: 0.24 }, { clipPath: 'inset(0px 0px round 36px)', offset: 1 }], { duration: 640 })
+    U.tambah($$(':scope > .k', k), [{ opacity: 0 }, { opacity: 1 }], { duration: 90 })
+    U.tambah($(':scope > .muatan', k), [{ opacity: 0 }, { opacity: 1 }], { delay: 300, duration: 240 })
+    U.tambah(k, [{ boxShadow: JR.BAYANG[0] }, { boxShadow: getComputedStyle(k).boxShadow }], { delay: 480, duration: 200 })
+    const anak = JR.S.aktif ? [$('.jawab'), ...(JR.S.aktif.item ? [$('.bukti')] : []), ...$$('.keping')] : [...$$('.lempeng')]
+    anak.forEach((el, i) => {
+      const q = el.getBoundingClientRect(), delay = 120 + i * 65
+      U.tambah(el, [{ transform: `translate(${ikon.x - q.left - q.width / 2}px,${ikon.y - q.top - q.height / 2}px) scale(.1)` }, { transform: 'none' }], { delay, ...pegas(150, 18) })
+      U.tambah(lapis(el), [{ opacity: 0 }, { opacity: 1 }], { delay, duration: 180 })
+    })
+    U.tambah(JR.S.aktif ? $('.keluar') : [$('.pembuka h1'), $('.keluar')], [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { delay: 380, duration: 360 })
+  },
+})
+</script>
+</body>
+</html>

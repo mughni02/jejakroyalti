@@ -52,7 +52,7 @@ async function salin(i) {
 </script>
 
 <template>
-  <div v-if="daftar.length" class="rounded-[20px] border border-garis bg-isian overflow-hidden">
+  <div v-if="daftar.length" class="rounded-[22px] bg-kartu overflow-hidden">
     <button
       class="w-full flex items-center gap-2 h-11 px-4 text-left text-[13.5px] font-medium text-tinta-2 hover:text-tinta hover:bg-sorot/60 transition-colors"
       :aria-expanded="buka"
@@ -75,7 +75,7 @@ async function salin(i) {
           {{ tersalin === i ? 'Tersalin' : 'Salin' }}
         </button>
         <pre
-          class="px-5 py-4 overflow-x-auto text-[12px] leading-[1.65] font-mono text-tinta-2"
+          class="px-5 py-4 overflow-x-auto text-[12px] leading-[1.65] font-mono text-tinta"
         ><code v-html="q" /></pre>
       </div>
     </div>

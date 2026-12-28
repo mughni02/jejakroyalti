@@ -21,7 +21,7 @@ defineEmits(['ulang'])
   <div
     v-else-if="galat"
     v-bind="$attrs"
-    class="flex items-start gap-2.5 rounded-md border border-kritis/35 bg-kritis-latar px-3.5 py-3 text-[13px] text-kritis-teks"
+    class="flex items-start gap-2.5 rounded-[20px] bg-kritis-latar px-4 py-3.5 text-[13px] text-kritis-teks"
     role="alert"
   >
     <OctagonAlert class="size-4 mt-0.5 shrink-0 text-kritis" :stroke-width="2.2" />

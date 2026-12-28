@@ -66,13 +66,13 @@ function tampil(k, b) {
 <template>
   <div class="overflow-auto" :style="tinggiMaks ? { maxHeight: tinggiMaks } : null">
     <table class="w-full text-[13px] border-collapse">
-      <thead class="sticky top-0 z-[1] bg-panel/80 backdrop-blur-md">
+      <thead class="sticky top-0 z-[1] bg-panel/85 backdrop-blur-md">
         <tr>
           <th
             v-for="k in kolom"
             :key="k.kunci"
             scope="col"
-            class="h-11 px-3 first:pl-5 last:pr-5 font-medium text-[12px] text-tinta-2 whitespace-nowrap border-b border-garis select-none"
+            class="h-11 px-3 first:pl-5 last:pr-5 font-semibold text-[12.5px] text-tinta-2 whitespace-nowrap border-b border-garis select-none"
             :class="[k.kanan ? 'text-right' : 'text-left', k.urut !== false && 'cursor-pointer hover:text-tinta']"
             :style="k.lebar ? { width: k.lebar } : null"
             :aria-sort="urutKunci === k.kunci ? (urutNaik ? 'ascending' : 'descending') : undefined"

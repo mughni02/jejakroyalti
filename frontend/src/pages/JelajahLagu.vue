@@ -123,15 +123,15 @@ const LABEL_TIPE = { Musisi: 'Musisi', Label: 'Label', Penerbit: 'Penerbit', Neg
 
 <template>
   <div>
-    <div class="tepi-halaman pt-5 lg:pt-10 pb-10 grid lg:grid-cols-[288px_minmax(0,1fr)] gap-x-9 gap-y-6 items-start">
+    <div class="tepi-halaman pt-3 pb-8 grid lg:grid-cols-[300px_minmax(0,1fr)] gap-x-9 gap-y-6 items-start">
       <!-- Daftar lagu -->
-      <aside class="panel !rounded-[28px] overflow-hidden lg:sticky lg:top-10 flex flex-col max-h-[340px] lg:max-h-[calc(100cqh-64px)]" aria-label="Daftar lagu">
+      <aside class="panel !rounded-[28px] overflow-hidden lg:sticky lg:top-3 flex flex-col max-h-[340px] lg:max-h-[calc(100cqh-52px)]" aria-label="Daftar lagu">
         <div class="p-3 pb-2 space-y-2.5">
           <div class="relative">
             <Search class="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-tinta-3 pointer-events-none" />
             <input v-model="saring" class="input !rounded-full pl-11" placeholder="Cari judul lagu" aria-label="Cari judul lagu" />
           </div>
-          <div class="segmen w-full [&>button]:flex-1 [&>button]:!px-1">
+          <div class="segmen !flex [&>button]:flex-1 [&>button]:!px-1">
             <button :aria-pressed="kategori === 'semua'" @click="kategori = 'semua'">Semua</button>
             <button v-for="(nama, k) in KATEGORI_LAGU" :key="k" :aria-pressed="kategori === k" @click="kategori = k">
               {{ nama }}
@@ -171,19 +171,11 @@ const LABEL_TIPE = { Musisi: 'Musisi', Label: 'Label', Penerbit: 'Penerbit', Neg
       <!-- Detail -->
       <section class="min-w-0">
         <div v-if="!id" class="lg:pt-1">
-          <h1 class="text-[26px] lg:text-[32px] leading-tight font-semibold tracking-[-0.02em]">Jelajah Lagu</h1>
-          <p class="mt-1.5 text-[15px] text-tinta-2 max-w-[60ch]">
-            Pilih lagu untuk melihat pohon cover dan samplingnya, status lisensi tiap versi, dan siapa pemegang haknya.
+          <h2 class="text-[28px] leading-[1.2] font-bold tracking-[-0.025em] max-w-[22ch] text-balance">Pilih lagu untuk melihat pohon cover dan pemegang haknya</h2>
+          <p class="mt-3 text-[15px] text-tinta-2 max-w-[56ch]">
+            Mulai dari Bengawan Solo, yang punya rantai cover tiga generasi. Lagu bertanda EBT (ekspresi budaya tradisional) hak ciptanya dipegang negara.
           </p>
-          <div class="panel mt-7 px-7 py-8 max-w-[640px]">
-            <p class="text-[15px]">
-              Mulai dari <strong class="font-semibold">Bengawan Solo</strong>, yang punya rantai cover tiga generasi.
-            </p>
-            <button v-if="contohLagu" class="tombol t-utama mt-4" @click="pilih(contohLagu)">Buka Bengawan Solo</button>
-            <p class="mt-5 text-[13px] text-tinta-2">
-              Lagu bertanda EBT (ekspresi budaya tradisional) hak ciptanya dipegang negara.
-            </p>
-          </div>
+          <button v-if="contohLagu" class="tombol t-utama mt-5" @click="pilih(contohLagu)">Buka Bengawan Solo</button>
         </div>
 
         <KeadaanMuat
@@ -197,7 +189,7 @@ const LABEL_TIPE = { Musisi: 'Musisi', Label: 'Label', Penerbit: 'Penerbit', Neg
             <!-- Identitas lagu -->
             <div>
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                <h1 class="text-[26px] lg:text-[32px] leading-tight font-semibold tracking-[-0.02em]">{{ lagu.judul }}</h1>
+                <h2 class="text-[30px] leading-tight font-bold tracking-[-0.025em]">{{ lagu.judul }}</h2>
                 <Lencana v-bind="STATUS_HAK[lagu.status_hak]" />
               </div>
               <p class="mt-1.5 text-[15px] text-tinta-2">

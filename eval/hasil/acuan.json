@@ -1,0 +1,387 @@
+{
+  "Q1": {
+    "jumlah": [
+      {
+        "jumlah_cover": 9,
+        "generasi_terdalam": 3
+      }
+    ],
+    "tanpa_lisensi": [
+      {
+        "cover": "Bengawan Solo (Versi Folk)",
+        "generasi": 2,
+        "penyanyi": [
+          "Lentera Sore",
+          "Fikri Harahap"
+        ],
+        "putar_bulan": 19
+      }
+    ]
+  },
+  "Q2": {
+    "pemutaran": [
+      {
+        "jenis_rekaman": "cover",
+        "status_hak": "berpencipta",
+        "jumlah_rekaman": 29,
+        "total_putar": 350
+      },
+      {
+        "jenis_rekaman": "asli",
+        "status_hak": "berpencipta",
+        "jumlah_rekaman": 5,
+        "total_putar": 56
+      },
+      {
+        "jenis_rekaman": "cover",
+        "status_hak": "ekspresi_budaya_tradisional",
+        "jumlah_rekaman": 4,
+        "total_putar": 61
+      },
+      {
+        "jenis_rekaman": "sampling",
+        "status_hak": "berpencipta",
+        "jumlah_rekaman": 3,
+        "total_putar": 22
+      }
+    ],
+    "lisensi": [
+      {
+        "pengguna_id": "PG-005",
+        "no_lisensi": "LP/2026/0005",
+        "status": "aktif",
+        "nilai_per_tahun": 3300000,
+        "dana_per_bulan": 275000
+      }
+    ],
+    "royalti": {
+      "ringkasan": {
+        "dana_rp": 275000,
+        "status_dana": "tersalurkan",
+        "dasar_dana": "lisensi LP/2026/0005 berlaku (Rp3.300.000/tahun ÷ 12)",
+        "total_putar": 489,
+        "jumlah_rekaman": 41,
+        "rekaman_per_jenis": {
+          "cover": 33,
+          "asli": 5,
+          "sampling": 3
+        },
+        "rekaman_lagu_ebt": 4,
+        "hak_cipta_rp": 137500,
+        "hak_terkait_rp": 137500,
+        "jumlah_pelanggaran": 10
+      },
+      "per_lmk": [
+        {
+          "lmk": "LMK Nada Pertiwi",
+          "nominal_rp": 90543
+        },
+        {
+          "lmk": "LMK Insan Panggung",
+          "nominal_rp": 63745
+        },
+        {
+          "lmk": "LMK Rekam Nusantara",
+          "nominal_rp": 44568
+        },
+        {
+          "lmk": "ditahan di LMKN (belum anggota LMK)",
+          "nominal_rp": 29875
+        },
+        {
+          "lmk": "LMK Swara Cipta",
+          "nominal_rp": 29117
+        },
+        {
+          "lmk": "LMKN (simulasi)",
+          "nominal_rp": 17152
+        }
+      ],
+      "teratas": {
+        "pencipta": [
+          {
+            "nama": "Negara (ekspresi budaya tradisional)",
+            "nominal_rp": 17152,
+            "lmk": "LMKN (simulasi)"
+          },
+          {
+            "nama": "Eross Candra",
+            "nominal_rp": 11810,
+            "lmk": "LMK Nada Pertiwi"
+          },
+          {
+            "nama": "Guruh Sukarno Putra",
+            "nominal_rp": 9841,
+            "lmk": "LMK Swara Cipta"
+          }
+        ],
+        "produser": [
+          {
+            "nama": "Gelombang Suara Rekaman",
+            "nominal_rp": 9082,
+            "lmk": "LMK Rekam Nusantara"
+          },
+          {
+            "nama": "Rekam Teduh Records",
+            "nominal_rp": 7873,
+            "lmk": "ditahan di LMKN (belum anggota LMK)"
+          },
+          {
+            "nama": "Selasih Musik Mandiri",
+            "nominal_rp": 7255,
+            "lmk": "LMK Rekam Nusantara"
+          }
+        ],
+        "pelaku": [
+          {
+            "nama": "Kopi Pagi Project",
+            "nominal_rp": 7662,
+            "lmk": "LMK Insan Panggung"
+          },
+          {
+            "nama": "Wulan Nugroho",
+            "nominal_rp": 7170,
+            "lmk": "ditahan di LMKN (belum anggota LMK)"
+          },
+          {
+            "nama": "Intan Nugroho",
+            "nominal_rp": 5483,
+            "lmk": "LMK Insan Panggung"
+          }
+        ]
+      }
+    }
+  },
+  "Q3": {
+    "pencipta": [
+      {
+        "pencipta": "Ahmad Dhani",
+        "jumlah_sengketa": 2,
+        "pagerank": 3.367,
+        "komunitas": 3,
+        "genre_komunitas": "rock"
+      },
+      {
+        "pencipta": "Lentera Sore",
+        "jumlah_sengketa": 1,
+        "pagerank": 2.985,
+        "komunitas": 2,
+        "genre_komunitas": "keroncong"
+      },
+      {
+        "pencipta": "Intan Nugroho",
+        "jumlah_sengketa": 1,
+        "pagerank": 2.181,
+        "komunitas": 1,
+        "genre_komunitas": "pop"
+      },
+      {
+        "pencipta": "Eross Candra",
+        "jumlah_sengketa": 2,
+        "pagerank": 2.002,
+        "komunitas": 1,
+        "genre_komunitas": "pop"
+      },
+      {
+        "pencipta": "Ariel",
+        "jumlah_sengketa": 2,
+        "pagerank": 1.768,
+        "komunitas": 1,
+        "genre_komunitas": "pop"
+      }
+    ],
+    "keluhan": [
+      {
+        "pencipta": "Ahmad Dhani",
+        "tanggal": "2026-10-06",
+        "kategori": "sampling_tanpa_izin",
+        "status": "mediasi",
+        "nilai_klaim_rp": 16300000,
+        "pelapor": "LMK Nada Pertiwi",
+        "deskripsi": "Potongan 7 detik dari 'Pupus' dipakai sebagai intro 'Hujan di Bandar Serai' (Arya Hasibuan). Label perilis mengklaim penggunaan wajar, sedangkan pemilik master menilai itu pelanggaran karena dipakai komersial (lisensi berakhir 30 Juni 2026). Klaim kerugian Rp16.300.000."
+      },
+      {
+        "pencipta": "Ahmad Dhani",
+        "tanggal": "2026-11-19",
+        "kategori": "kredit_tidak_dicantumkan",
+        "status": "dilaporkan",
+        "nilai_klaim_rp": 1350000,
+        "pelapor": "LMK Nada Pertiwi",
+        "deskripsi": "Metadata rekaman 'Pupus (Versi Rock Alternatif)' keliru mencantumkan Hendra Saputra sebagai pencipta lagu 'Pupus', sehingga royalti pencipta berpotensi salah salur. Diminta koreksi data di pusat data lagu."
+      }
+    ],
+    "jalur": [
+      {
+        "simpul": [
+          "Rekam Teduh Records",
+          "Sempurna (Cover Akustik)",
+          "Sempurna",
+          "Andra Ramadhan",
+          "Separuh Nafas",
+          "Ahmad Dhani"
+        ],
+        "jenis_simpul": [
+          "Label",
+          "Rekaman",
+          "Lagu",
+          "Musisi",
+          "Lagu",
+          "Musisi"
+        ],
+        "hop": 5
+      },
+      {
+        "simpul": [
+          "Rekam Teduh Records",
+          "Sempurna (Cover Akustik)",
+          "Sempurna",
+          "Andra Ramadhan",
+          "Dewa 19",
+          "Ahmad Dhani"
+        ],
+        "jenis_simpul": [
+          "Label",
+          "Rekaman",
+          "Lagu",
+          "Musisi",
+          "Musisi",
+          "Musisi"
+        ],
+        "hop": 5
+      },
+      {
+        "simpul": [
+          "Rekam Teduh Records",
+          "Dealova (Versi Jazz)",
+          "Wulan Pratama",
+          "Risalah Hati (Versi Rock Alternatif)",
+          "Risalah Hati",
+          "Ahmad Dhani"
+        ],
+        "jenis_simpul": [
+          "Label",
+          "Rekaman",
+          "Musisi",
+          "Rekaman",
+          "Lagu",
+          "Musisi"
+        ],
+        "hop": 5
+      },
+      {
+        "simpul": [
+          "Rekam Teduh Records",
+          "Indonesia Pusaka (Live Session)",
+          "Mega Saputra",
+          "Kirana (Versi Rock Alternatif)",
+          "Kirana",
+          "Ahmad Dhani"
+        ],
+        "jenis_simpul": [
+          "Label",
+          "Rekaman",
+          "Musisi",
+          "Rekaman",
+          "Lagu",
+          "Musisi"
+        ],
+        "hop": 5
+      },
+      {
+        "simpul": [
+          "Rekam Teduh Records",
+          "Dealova (Versi Jazz)",
+          "Wulan Pratama",
+          "Cinta 'kan Membawamu Kembali (Live Session)",
+          "Cinta 'kan Membawamu Kembali",
+          "Ahmad Dhani"
+        ],
+        "jenis_simpul": [
+          "Label",
+          "Rekaman",
+          "Musisi",
+          "Rekaman",
+          "Lagu",
+          "Musisi"
+        ],
+        "hop": 5
+      },
+      {
+        "simpul": [
+          "Rekam Teduh Records",
+          "Dealova (Versi Jazz)",
+          "Wulan Pratama",
+          "Kirana (Cover Akustik)",
+          "Kirana",
+          "Ahmad Dhani"
+        ],
+        "jenis_simpul": [
+          "Label",
+          "Rekaman",
+          "Musisi",
+          "Rekaman",
+          "Lagu",
+          "Musisi"
+        ],
+        "hop": 5
+      },
+      {
+        "simpul": [
+          "Rekam Teduh Records",
+          "Dealova (Versi Jazz)",
+          "Wulan Pratama",
+          "Separuh Nafas (Cover Akustik)",
+          "Separuh Nafas",
+          "Ahmad Dhani"
+        ],
+        "jenis_simpul": [
+          "Label",
+          "Rekaman",
+          "Musisi",
+          "Rekaman",
+          "Lagu",
+          "Musisi"
+        ],
+        "hop": 5
+      },
+      {
+        "simpul": [
+          "Rekam Teduh Records",
+          "Bunga Terakhir (Cover Piano)",
+          "Bunga Terakhir",
+          "Bebi Romeo",
+          "Andai Aku Bisa",
+          "Ahmad Dhani"
+        ],
+        "jenis_simpul": [
+          "Label",
+          "Rekaman",
+          "Lagu",
+          "Musisi",
+          "Lagu",
+          "Musisi"
+        ],
+        "hop": 5
+      },
+      {
+        "simpul": [
+          "Rekam Teduh Records",
+          "Bunga Terakhir (Live Session)",
+          "Bunga Terakhir",
+          "Bebi Romeo",
+          "Andai Aku Bisa",
+          "Ahmad Dhani"
+        ],
+        "jenis_simpul": [
+          "Label",
+          "Rekaman",
+          "Lagu",
+          "Musisi",
+          "Lagu",
+          "Musisi"
+        ],
+        "hop": 5
+      }
+    ]
+  }
+}

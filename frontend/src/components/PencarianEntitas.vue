@@ -119,8 +119,9 @@ function tombol(e) {
   } else if (e.key === 'Enter' && daftar.value[sorot.value]) {
     pilih(daftar.value[sorot.value])
     e.preventDefault()
-  } else if (e.key === 'Escape') {
+  } else if (e.key === 'Escape' && buka.value) {
     buka.value = false
+    e.preventDefault() // jangan sampai jendelanya ikut tertutup
   }
 }
 
@@ -157,7 +158,7 @@ function tutupNanti() {
     </button>
     <ul
       v-if="buka && (daftar.length || memuat)"
-      class="absolute z-30 left-0 right-0 mt-1 max-h-72 overflow-auto rounded-md border border-garis bg-panel py-1 shadow-[0_10px_30px_-12px_rgba(var(--bayangan),0.25)]"
+      class="absolute z-30 left-0 right-0 mt-1 max-h-72 overflow-auto rounded-[18px] border border-garis bg-panel p-1.5 shadow-[0_10px_30px_-12px_rgba(var(--bayangan),0.25)]"
       role="listbox"
     >
       <li v-if="memuat && !daftar.length" class="px-3 py-2 text-[12.5px] text-tinta-3">Mencari…</li>
@@ -166,7 +167,7 @@ function tutupNanti() {
         :key="r.id"
         role="option"
         :aria-selected="i === sorot"
-        class="px-3 py-1.5 cursor-pointer flex items-baseline gap-2"
+        class="px-3 py-1.5 rounded-xl cursor-pointer flex items-baseline gap-2"
         :class="i === sorot ? 'bg-sorot' : ''"
         @mousedown.prevent="pilih(r)"
         @mouseenter="sorot = i"

@@ -1,5 +1,89 @@
 # Catatan perubahan JejakRoyalti
 
+## 2026-12-28 · Desain liquid glass: 3 preview, aset di Canva, dan preview 1 diterapkan ke web
+
+Permintaan pengguna: saat web dibuka hanya terlihat gambar latar dan deretan aplikasi di bawah seperti dok macOS.
+Ikon chatbot diklik, lalu chatbot muncul dengan animasi. Gayanya liquid glass dengan latar buram. Versi HP dilewati.
+
+**Preview dan aset (`desain/liquid-glass/`, baru):**
+- `preview-1-jendela.html`, `preview-2-lembar-kaca.html`, `preview-3-ruang-graf.html`: tiga desain yang bisa diklik,
+  cukup dibuka di Chrome atau Edge. Tangkapan layarnya di `hasil/`.
+- `aset/`: gambar latar dari pengguna (diperbesar di Canva) dan 6 ikon aplikasi. Isi contohnya (`bersama/`) dari
+  jawaban asli di `eval/hasil`, dibuat dengan `buat_data.mjs`.
+- Canva: desain "JejakRoyalti Liquid Glass: ikon dan preview" (14 halaman), https://www.canva.com/d/xWlnuGo2V6yUxgD
+
+**Preview 1 (Jendela) diterapkan ke web:**
+- Alamat berubah: `/` sekarang tampilan awal (latar + dok). Chatbot pindah dari `/` ke `/tanya`.
+  Alamat lain tetap (`/lagu/:id`, `/jalur`, `/analitik/:tab`, `/kelola`), dan semuanya dibuka di satu jendela kaca.
+- Klik ikon = buka, klik ikon lain = pindah, klik ikon yang aktif, tombol ×, atau Esc = tutup.
+- Jendela "dituang" dari ikonnya dan kembali ke sana saat ditutup. Kalau setelan Windows mengurangi animasi, langsung terbuka.
+- Semua fitur chatbot tetap ada: pertanyaan uji, graf bukti, klik node, langkah, Cypher, tabel, ganti model, tulis ulang,
+  reset, dan biaya. Isi jawaban dipilih lewat tab di sisi kiri jendela.
+- Menutup jendela saat LLM masih menjawab tidak membuang jawabannya. Ikon chatbot diberi titik hijau kalau jawabannya sudah datang.
+- Tema dan status Neo4j/GDS/LLM pindah ke ikon paling kanan (Tampilan).
+- Graf: node bulat dengan ikon jenisnya. Ukuran huruf tetap, jarak antar node yang menyesuaikan lebar kartu, dan
+  tulisan tidak lagi bertumpuk. Graf berbentuk rantai (pertanyaan uji 3) digambar dari kiri ke kanan.
+
+**File baru** (`frontend/src/`): `components/` Dok, Kaca, KepalaJendela, PanelTampilan, Kabar, GrafMini,
+`tanya/` (DaftarTanya, Jawaban, Wajah); `lib/` kaca, gerak, percakapan, status, kabar, mini-uji, ikon-node; `assets/`.
+**Ditulis ulang:** `App.vue`, `router.js`, `style.css`, `lib/warna.js`, `pages/TanyaRoyalti.vue`, tata letak di `components/GrafView.vue`.
+**Dihapus** (tidak dipakai lagi, masih ada di riwayat git): `components/KepalaHalaman.vue`, `components/BolaJejak.vue`.
+**Tidak berubah:** backend, database, dan isi `data/final`.
+
+**Pengecekan:** 62 pemeriksaan otomatis (buka/tutup, tanya, galat dan coba lagi, reset, Esc, tautan langsung, papan ketik) di
+hasil build Docker. 59 langsung lolos; 3 di bagian chatbot gagal saat banyak halaman diuji bersamaan, lalu lolos saat diulang
+sendiri. Kontras teks minimal 4,5:1 di kedua tema. Jawaban chatbot memakai rekaman evaluasi, jadi tidak ada kredit LLM terpakai.
+Container frontend sudah dibangun ulang, `docs/NASKAH_PRESENTASI.md` disesuaikan dengan tampilan baru.
+
+**Batasan:** pembiasan di tepi kaca hanya ada di Chrome dan Edge. Di browser lain kacanya tetap buram, tanpa pembiasan.
+
+---
+
+## 2026-12-27 · Evaluasi 3 pertanyaan uji (15 run asli) + slide presentasi di Canva + naskah
+
+Permintaan pengguna: cek kesesuaian proyek dengan ketentuan tugas, lalu buat PPT-nya lewat Canva yang
+terhubung. Izin menjalankan evaluasi sudah diberikan (5x per pertanyaan).
+
+**Evaluasi (`eval/`, baru, belum di-commit):**
+- `pertanyaan_uji.yaml`: teks 3 pertanyaan uji, parameter, dan `cypher_acuan` tiap fakta kunci.
+- `jalankan_eval.py`: menjalankan tiap pertanyaan 5x ke `/api/tanya` (biaya nyata OpenRouter), menyimpan
+  seluruh respons ke `hasil/run_<model>_<waktu>.jsonl`, lalu menilai otomatis dengan membandingkan fakta
+  kunci terhadap `hasil/acuan.json` (dihasilkan dari query Cypher acuan langsung ke Neo4j).
+  Ditambahkan opsi `--nilai-ulang <file.jsonl>` untuk menilai ulang tanpa memanggil LLM lagi (gratis).
+  - Perbaikan bug skor: nominal rupiah di tabel Q2 tidak lagi mewajibkan "Rp" persis di dekatnya;
+    cukup dekat nama penerima atau kata "rp" dalam 120 karakter (sebelumnya Q2 salah tercatat 0/5).
+  - Kolom laporan "Cypher LLM benar?" diganti namanya jadi "Cypher jalan tanpa error?" karena kolom itu
+    hanya mengecek query bisa dieksekusi, bukan logikanya benar.
+- `hasil/run_claude-haiku-5.5_20261227-2322.jsonl`: 15 run asli (3 pertanyaan × 5), model
+  `anthropic/claude-haiku-5.5`. Biaya total $0,068.
+- `hasil/laporan_eval_claude-haiku-5.5.md`: laporan lengkap tiap run (maksud, langkah, hasil, catatan,
+  cypher, biaya) + ringkasan. **Hasil: Q1 cover Bengawan Solo benar penuh hanya 1/5 (16/20 fakta benar;
+  3 run salah hitung jumlah putar jadi 38 padahal 19 karena dijumlahkan setelah OPTIONAL MATCH penyanyi
+  dua orang; 1 run memilih rekaman lain berjudul sama persis). Q2 royalti dan Q3 sengketa benar penuh 5/5
+  (40/40 dan 30/30 fakta), tetapi narasi tambahan di 1 run Q2 dan 1 run Q3 keliru (lihat
+  `hasil/pengecekan_narasi.md`).**
+- `hasil/pengecekan_narasi.md` (baru): pengecekan kalimat naratif (bukan cuma angka fakta kunci) oleh
+  AI untuk tiap run, ditandai jelas sebagai draf yang masih perlu diverifikasi kelompok sebelum mengisi
+  kolom "Narasi setia pada data?" di laporan. Termasuk tabel nilai klaim sengketa yang dijumlahkan
+  berulang pada Q3 run 3, dan usulan perbaikan prompt (belum diterapkan).
+
+**Slide presentasi (Canva, desain "JejakRoyalti", 17 halaman):** dibuat dari nol mengikuti isi
+`docs/RANCANGAN.md` dan hasil evaluasi di atas: judul, masalah, alasan memilih graf, model graf,
+arsitektur, baca/tulis/agregasi, variable-length & multi-hop, shortest path, GDS (PageRank/Betweenness),
+Louvain, integrasi LLM, 3 slide pertanyaan uji dengan tabel fakta vs acuan, ringkasan evaluasi,
+keterbatasan, dan kesimpulan + sumber data (sitasi LaguQA tetap ada). Dicocokkan ulang dengan kode
+(kueri `MERGE`/`SET` pemutaran, bobot proyeksi kolaborasi GDS, label "simulasi" pada dana royalti) dan
+diberi catatan pembicara per halaman. Edit link: https://canva.link/ks46clyo96q96dg — slide 1 masih
+perlu diisi manual nama anggota dan NIM.
+
+**`docs/NASKAH_PRESENTASI.md`** (baru): naskah lengkap per slide untuk dibaca saat latihan (perkiraan
+9–11 menit tanpa demo), termasuk langkah demo singkat dan draf jawaban untuk pertanyaan yang mungkin
+ditanya dosen/teman.
+
+**Status ketentuan tugas:** 6/6 terpenuhi, termasuk butir terakhir (3 pertanyaan diuji, dinilai, dan
+keterbatasannya dijelaskan) yang baru selesai lewat evaluasi ini.
+
+
 Semua perubahan file dicatat di sini (terbaru di atas). Git commit menyusul sesuai keputusan kelompok.
 
 ---

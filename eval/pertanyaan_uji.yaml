@@ -1,0 +1,72 @@
+# Tiga pertanyaan uji (teks persis docs/RANCANGAN.md §13) dan Cypher acuan sebagai kunci jawaban.
+# Cypher acuan diambil dari neo4j/cypher/05_contoh_operasi.cypher bagian 12.
+jumlah_run: 5
+
+pertanyaan:
+  - id: Q1
+    teks: >-
+      Lagu Bengawan Solo sudah dicover berapa kali, termasuk cover dari cover? Cover mana yang belum punya lisensi
+      aktif, dan berapa kali cover itu diputar di tempat usaha Pekanbaru pada November 2026?
+    operasi_diuji: [variable-length, filter lisensi, agregasi]
+    parameter: {judul: Bengawan Solo, bulan: "2026-11"}
+    cypher_acuan:
+      jumlah: |
+        MATCH (asli:Rekaman {jenis: 'asli'})-[:MEREKAM]->(l:Lagu {judul: $judul})
+        MATCH path = (c:Rekaman {jenis: 'cover'})-[:COVER_DARI*1..5]->(asli)
+        RETURN count(c) AS jumlah_cover, max(length(path)) AS generasi_terdalam
+      tanpa_lisensi: |
+        MATCH (asli:Rekaman {jenis: 'asli'})-[:MEREKAM]->(l:Lagu {judul: $judul})
+        MATCH path = (c:Rekaman {jenis: 'cover'})-[:COVER_DARI*1..5]->(asli)
+        WHERE NOT (:Lisensi {jenis: 'cover', status: 'aktif'})-[:MENGIZINKAN]->(c)
+        OPTIONAL MATCH (:Pengguna {kota: 'Pekanbaru'})-[m:MEMUTAR {bulan: $bulan}]->(c)
+        WITH c, length(path) AS generasi, sum(m.jumlah) AS putar_bulan
+        MATCH (penyanyi:Musisi)-[:MEMBAWAKAN]->(c)
+        RETURN c.judul AS cover, generasi, collect(penyanyi.nama) AS penyanyi, putar_bulan
+        ORDER BY putar_bulan DESC
+
+  - id: Q2
+    teks: >-
+      Kopi Kampus Tuah Madani banyak memutar lagu pada November 2026. Siapa saja pemegang hak (pencipta, penyanyi,
+      label) yang berhak atas royaltinya, berapa estimasi bagian masing-masing, dan lewat LMK mana disalurkan?
+    operasi_diuji: [multi-hop, aturan royalti, agregasi]
+    parameter: {pengguna: Kopi Kampus Tuah Madani, bulan: "2026-11"}
+    cypher_acuan:
+      pemutaran: |
+        MATCH (p:Pengguna {nama: $pengguna})-[m:MEMUTAR {bulan: $bulan}]->(r:Rekaman)-[:MEREKAM]->(l:Lagu)
+        RETURN r.jenis AS jenis_rekaman, l.status_hak AS status_hak, count(r) AS jumlah_rekaman, sum(m.jumlah) AS total_putar
+        ORDER BY jumlah_rekaman DESC
+      lisensi: |
+        MATCH (p:Pengguna {nama: $pengguna})-[:MEMEGANG]->(lis:Lisensi {jenis: 'pengumuman'})
+        RETURN p.pengguna_id AS pengguna_id, lis.no_lisensi AS no_lisensi, lis.status AS status,
+               lis.nilai_rp AS nilai_per_tahun, lis.nilai_rp / 12 AS dana_per_bulan
+    # Bagian tiap pemegang hak dihitung oleh aturan royalti aplikasi (GET /api/pengguna/{id}/royalti, tanpa LLM).
+    acuan_royalti: true
+
+  - id: Q3
+    teks: >-
+      Di antara pencipta yang karyanya pernah dilaporkan dalam sengketa, siapa yang paling berpengaruh di jaringan
+      kolaborasi dan di komunitas mana ia berada? Apa keluhan utama dalam laporan-laporan sengketa itu, dan lewat
+      jalur siapa label Rekam Teduh Records bisa menghubunginya paling cepat?
+    operasi_diuji: [GDS PageRank dan Louvain, shortest path, rangkuman teks]
+    parameter: {label: Rekam Teduh Records}
+    cypher_acuan:
+      pencipta: |
+        MATCH (s:Sengketa)-[:TERKAIT]->(:Rekaman)-[:MEREKAM]->(:Lagu)<-[:MENCIPTAKAN]-(c:Musisi)
+        RETURN c.nama AS pencipta, count(DISTINCT s) AS jumlah_sengketa, round(c.pagerank, 3) AS pagerank,
+               c.komunitas AS komunitas, c.komunitas_genre AS genre_komunitas
+        ORDER BY pagerank DESC
+        LIMIT 5
+      keluhan: |
+        MATCH (:Sengketa)-[:TERKAIT]->(:Rekaman)-[:MEREKAM]->(:Lagu)<-[:MENCIPTAKAN]-(c:Musisi)
+        WITH c ORDER BY c.pagerank DESC LIMIT 1
+        MATCH (k:LMK)-[:MELAPORKAN]->(s:Sengketa)-[:TERKAIT]->(:Rekaman)-[:MEREKAM]->(:Lagu)<-[:MENCIPTAKAN]-(c)
+        RETURN c.nama AS pencipta, s.tanggal AS tanggal, s.kategori AS kategori, s.status AS status,
+               s.nilai_klaim_rp AS nilai_klaim_rp, k.nama AS pelapor, s.deskripsi AS deskripsi
+        ORDER BY tanggal
+      jalur: |
+        MATCH (:Sengketa)-[:TERKAIT]->(:Rekaman)-[:MEREKAM]->(:Lagu)<-[:MENCIPTAKAN]-(c:Musisi)
+        WITH c ORDER BY c.pagerank DESC LIMIT 1
+        MATCH (a:Label {nama: $label})
+        MATCH path = allShortestPaths((a)-[:MERILIS|MEMBAWAKAN|MEREKAM|MENCIPTAKAN|ANGGOTA_DARI*..10]-(c))
+        RETURN [n IN nodes(path) | coalesce(n.nama, n.judul)] AS simpul,
+               [n IN nodes(path) | labels(n)[0]] AS jenis_simpul, length(path) AS hop
